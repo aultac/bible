@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-06T02:24:01.760Z",
+  "generatedAt": "2026-11-15T03:33:22.940Z",
   "id": "03-section-exodusleviticusnumbersdeuteronomy",
   "slug": "03-section-exodusleviticusnumbersdeuteronomy",
   "sectionnum": 3,
@@ -21,7 +21,7 @@
     "Conquest",
     "Judges"
   ],
-  "lessonCount": 19,
+  "lessonCount": 20,
   "lessons": [
     {
       "id": "026-exodus1-1-1-16",
@@ -708,15 +708,15 @@
       }
     },
     {
-      "id": "044-exodus20-7-20-11",
-      "slug": "044-exodus20-7-20-11",
+      "id": "044-exodus20-7-20-10",
+      "slug": "044-exodus20-7-20-10",
       "sequenceNumber": 44,
-      "title": "Exodus 20:7-20:11",
+      "title": "Exodus 20:7-20:10",
       "lessonKind": "passage",
       "startVerse": "Exodus 20:7",
-      "endVerse": "Exodus 20:11",
+      "endVerse": "Exodus 20:10",
       "passage": {
-        "display": "Exodus 20:7-20:11",
+        "display": "Exodus 20:7-20:10",
         "start": {
           "bookId": "Exodus",
           "chapter": 20,
@@ -727,22 +727,60 @@
         "end": {
           "bookId": "Exodus",
           "chapter": 20,
-          "verse": 11,
-          "raw": "20_11",
+          "verse": 10,
+          "raw": "20_10",
           "bookName": "Exodus"
         },
         "startVerse": "Exodus 20:7",
-        "endVerse": "Exodus 20:11",
+        "endVerse": "Exodus 20:10",
         "spansMultipleBooks": false,
-        "esvUrl": "https://www.esv.org/Exodus+20:7-20:11/"
+        "esvUrl": "https://www.esv.org/Exodus+20:7-20:10/"
       },
-      "lessonPath": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/044-exodus20-7-20-11/lesson.json",
+      "lessonPath": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/044-exodus20-7-20-10/lesson.json",
       "notesAvailable": true,
       "summaryAvailable": true,
       "resourceCount": 2,
       "source": {
-        "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/044_Exodus20_7-20_11",
-        "folderName": "044_Exodus20_7-20_11"
+        "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/044_Exodus20_7-20_10",
+        "folderName": "044_Exodus20_7-20_10"
+      }
+    },
+    {
+      "id": "045-exodus20-11-20-12",
+      "slug": "045-exodus20-11-20-12",
+      "sequenceNumber": 45,
+      "title": "Exodus 20:11-20:12",
+      "lessonKind": "passage",
+      "startVerse": "Exodus 20:11",
+      "endVerse": "Exodus 20:12",
+      "passage": {
+        "display": "Exodus 20:11-20:12",
+        "start": {
+          "bookId": "Exodus",
+          "chapter": 20,
+          "verse": 11,
+          "raw": "Exodus20_11",
+          "bookName": "Exodus"
+        },
+        "end": {
+          "bookId": "Exodus",
+          "chapter": 20,
+          "verse": 12,
+          "raw": "20_12",
+          "bookName": "Exodus"
+        },
+        "startVerse": "Exodus 20:11",
+        "endVerse": "Exodus 20:12",
+        "spansMultipleBooks": false,
+        "esvUrl": "https://www.esv.org/Exodus+20:11-20:12/"
+      },
+      "lessonPath": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/045-exodus20-11-20-12/lesson.json",
+      "notesAvailable": true,
+      "summaryAvailable": true,
+      "resourceCount": 1,
+      "source": {
+        "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/045_Exodus20_11-20_12",
+        "folderName": "045_Exodus20_11-20_12"
       }
     }
   ],

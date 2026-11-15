@@ -1,8 +1,8 @@
 
 
-**Summary: Exodus 20:7-20:11**
+**Summary: Exodus 20:7-20:10**
 
-**Title:**
+**Title:** **God commands his people to not irreverently misuse his name in any way and to recognize the Sabbath by not doing any work in that day, and that goes for any person or livestock in that household as well.**
 
 **Storyline Summary:**
 

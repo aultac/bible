@@ -1,28 +1,36 @@
 {
   "schemaVersion": 1,
   "kind": "apple-notes-applied-checkpoint",
-  "appliedAt": "2026-11-06T02:24:03.142Z",
+  "appliedAt": "2026-11-15T03:33:24.154Z",
   "source": {
     "accountName": "iCloud",
     "folderName": "FBT Sunday School"
   },
-  "noteCount": 46,
+  "noteCount": 47,
   "notes": [
     {
+      "id": "x-coredata://2A1595F3-82A3-48B7-B27F-88C849B4AE10/ICNote/p554",
+      "title": "046_Exodus20_13-20_21",
+      "createdAt": "2026-11-10T11:33:50.000Z",
+      "updatedAt": "2026-11-14T13:36:43.000Z",
+      "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/046_Exodus20_13-20_21",
+      "sourceMarkdownHash": "7cd6de5bdf5fd81477f31cef336e06d7"
+    },
+    {
       "id": "x-coredata://2A1595F3-82A3-48B7-B27F-88C849B4AE10/ICNote/p553",
-      "title": "045_Exodus20_12-20_21",
+      "title": "045_Exodus20_11-20_12",
       "createdAt": "2026-11-05T11:22:54.000Z",
-      "updatedAt": "2026-11-06T02:01:24.000Z",
-      "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/045_Exodus20_12-20_21",
-      "sourceMarkdownHash": "020ff526fac67b2aa64ec33eff65f121"
+      "updatedAt": "2026-11-10T12:07:42.000Z",
+      "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/045_Exodus20_11-20_12",
+      "sourceMarkdownHash": "37bb74b4cfdba74147dcd10842f4be23"
     },
     {
       "id": "x-coredata://2A1595F3-82A3-48B7-B27F-88C849B4AE10/ICNote/p551",
-      "title": "044_Exodus20_7-20_11",
+      "title": "044_Exodus20_7-20_10",
       "createdAt": "2026-10-29T23:01:46.000Z",
-      "updatedAt": "2026-11-05T11:31:30.000Z",
-      "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/044_Exodus20_7-20_11",
-      "sourceMarkdownHash": "a0fef4886c352a3b1c767c72ef5612cb"
+      "updatedAt": "2026-11-10T11:34:44.000Z",
+      "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/044_Exodus20_7-20_10",
+      "sourceMarkdownHash": "9ef7cc1fbcf400a9d5ab80de92a1e459"
     },
     {
       "id": "x-coredata://2A1595F3-82A3-48B7-B27F-88C849B4AE10/ICNote/p549",

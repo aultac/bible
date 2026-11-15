@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-15T03:33:22.940Z",
+  "id": "045-exodus20-11-20-12",
+  "slug": "045-exodus20-11-20-12",
+  "sectionId": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sectionSlug": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sequenceNumber": 45,
+  "lessonKind": "passage",
+  "title": "Exodus 20:11-20:12",
+  "description": "",
+  "videoSummary": "Honor your father and your mother.",
+  "status": "published",
+  "publishReasons": [],
+  "startVerse": "Exodus 20:11",
+  "endVerse": "Exodus 20:12",
+  "passage": {
+    "display": "Exodus 20:11-20:12",
+    "start": {
+      "bookId": "Exodus",
+      "chapter": 20,
+      "verse": 11,
+      "raw": "Exodus20_11",
+      "bookName": "Exodus"
+    },
+    "end": {
+      "bookId": "Exodus",
+      "chapter": 20,
+      "verse": 12,
+      "raw": "20_12",
+      "bookName": "Exodus"
+    },
+    "startVerse": "Exodus 20:11",
+    "endVerse": "Exodus 20:12",
+    "spansMultipleBooks": false,
+    "esvUrl": "https://www.esv.org/Exodus+20:11-20:12/"
+  },
+  "notes": {
+    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/045-exodus20-11-20-12/notes.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/045_Exodus20_11-20_12/notes.md",
+    "available": true
+  },
+  "summary": {
+    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/045-exodus20-11-20-12/summary.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/045_Exodus20_11-20_12/045_Exodus20_11-20_12_summary.docx",
+    "sourceFormat": "docx",
+    "available": true,
+    "error": null
+  },
+  "map": null,
+  "resources": [
+    {
+      "name": "ten_commandments_delineation.docx",
+      "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/045_Exodus20_11-20_12/resources/ten_commandments_delineation.docx",
+      "path": "apps/courses/public/resources/03-section-exodusleviticusnumbersdeuteronomy/045-exodus20-11-20-12/ten_commandments_delineation.docx",
+      "publicUrl": "/courses/resources/03-section-exodusleviticusnumbersdeuteronomy/045-exodus20-11-20-12/ten_commandments_delineation.docx"
+    }
+  ],
+  "youtube": {
+    "videoId": "hhi-TQTstz0",
+    "title": "Exodus 20:12-20:15",
+    "url": "https://www.youtube.com/watch?v=hhi-TQTstz0&list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+    "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+    "position": 47,
+    "videoKind": "lesson",
+    "weekNumber": null,
+    "lessonSequenceNumber": 45,
+    "titleFormat": "passage",
+    "passageTitle": "Exodus 20:12-20:15",
+    "matchMethod": "special",
+    "durationText": "49:13",
+    "thumbnailUrl": "https://i.ytimg.com/vi/hhi-TQTstz0/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD75aDnUUYU7AkA6l2f7Hv3NEpX5w"
+  },
+  "tags": [],
+  "topicTags": [],
+  "peopleTags": [],
+  "placeTags": [],
+  "source": {
+    "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/045_Exodus20_11-20_12",
+    "folderName": "045_Exodus20_11-20_12",
+    "notesPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/045_Exodus20_11-20_12/notes.md",
+    "summaryDocxPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/045_Exodus20_11-20_12/045_Exodus20_11-20_12_summary.docx",
+    "resourcesDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/045_Exodus20_11-20_12/resources",
+    "mapPath": null
+  }
+}

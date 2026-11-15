@@ -1,4 +1,4 @@
-# 044_Exodus20_7-20_11
+# 044_Exodus20_7-20_10
 
 **Wrapping up in iniquity of fathers visited on sons**
 
