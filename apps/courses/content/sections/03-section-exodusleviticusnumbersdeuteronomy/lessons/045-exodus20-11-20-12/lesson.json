@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-15T03:33:22.940Z",
+  "generatedAt": "2026-11-21T03:38:14.222Z",
   "id": "045-exodus20-11-20-12",
   "slug": "045-exodus20-11-20-12",
   "sectionId": "03-section-exodusleviticusnumbersdeuteronomy",
@@ -9,7 +9,7 @@
   "lessonKind": "passage",
   "title": "Exodus 20:11-20:12",
   "description": "",
-  "videoSummary": "Honor your father and your mother.",
+  "videoSummary": "God commands reverence and respect toward parents, promising blessings for those who do.",
   "status": "published",
   "publishReasons": [],
   "startVerse": "Exodus 20:11",
@@ -58,7 +58,7 @@
   ],
   "youtube": {
     "videoId": "hhi-TQTstz0",
-    "title": "Exodus 20:12-20:15",
+    "title": "Exodus 20:11-20:12",
     "url": "https://www.youtube.com/watch?v=hhi-TQTstz0&list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
     "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
     "position": 47,
@@ -66,8 +66,8 @@
     "weekNumber": null,
     "lessonSequenceNumber": 45,
     "titleFormat": "passage",
-    "passageTitle": "Exodus 20:12-20:15",
-    "matchMethod": "special",
+    "passageTitle": "Exodus 20:11-20:12",
+    "matchMethod": "passage-title",
     "durationText": "49:13",
     "thumbnailUrl": "https://i.ytimg.com/vi/hhi-TQTstz0/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD75aDnUUYU7AkA6l2f7Hv3NEpX5w"
   },

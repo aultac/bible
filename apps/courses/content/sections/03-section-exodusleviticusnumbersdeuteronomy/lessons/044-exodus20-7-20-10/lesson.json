@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-15T03:33:22.940Z",
+  "generatedAt": "2026-11-21T03:38:14.222Z",
   "id": "044-exodus20-7-20-10",
   "slug": "044-exodus20-7-20-10",
   "sectionId": "03-section-exodusleviticusnumbersdeuteronomy",
@@ -64,7 +64,7 @@
   ],
   "youtube": {
     "videoId": "G9cjuQV-P20",
-    "title": "Exodus 20:7-11",
+    "title": "Exodus 20:7-20:10",
     "url": "https://www.youtube.com/watch?v=G9cjuQV-P20&list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
     "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
     "position": 46,
@@ -72,8 +72,8 @@
     "weekNumber": null,
     "lessonSequenceNumber": 44,
     "titleFormat": "passage",
-    "passageTitle": "Exodus 20:7-11",
-    "matchMethod": "special",
+    "passageTitle": "Exodus 20:7-20:10",
+    "matchMethod": "passage-title",
     "durationText": "47:03",
     "thumbnailUrl": "https://i.ytimg.com/vi/G9cjuQV-P20/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA0Qjvd2veKKTx5-pmnRqAPvrNjMQ"
   },

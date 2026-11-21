@@ -2,7 +2,7 @@
 
 **Summary: Exodus 20:11-20:12**
 
-**Title:** **Honor your father and your mother.**
+**Title:** **God commands reverence and respect toward parents, promising blessings for those who do.**
 
 **Storyline Summary:**
 

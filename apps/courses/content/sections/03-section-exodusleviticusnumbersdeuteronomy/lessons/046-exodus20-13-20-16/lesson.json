@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-21T03:38:14.222Z",
+  "id": "046-exodus20-13-20-16",
+  "slug": "046-exodus20-13-20-16",
+  "sectionId": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sectionSlug": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sequenceNumber": 46,
+  "lessonKind": "passage",
+  "title": "Exodus 20:13-20:16",
+  "description": "",
+  "videoSummary": "God forbids the intentional killing of innocent life, the committing of adultery, stealing, or bearing false witness toward another.",
+  "status": "published",
+  "publishReasons": [],
+  "startVerse": "Exodus 20:13",
+  "endVerse": "Exodus 20:16",
+  "passage": {
+    "display": "Exodus 20:13-20:16",
+    "start": {
+      "bookId": "Exodus",
+      "chapter": 20,
+      "verse": 13,
+      "raw": "Exodus20_13",
+      "bookName": "Exodus"
+    },
+    "end": {
+      "bookId": "Exodus",
+      "chapter": 20,
+      "verse": 16,
+      "raw": "20_16",
+      "bookName": "Exodus"
+    },
+    "startVerse": "Exodus 20:13",
+    "endVerse": "Exodus 20:16",
+    "spansMultipleBooks": false,
+    "esvUrl": "https://www.esv.org/Exodus+20:13-20:16/"
+  },
+  "notes": {
+    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/046-exodus20-13-20-16/notes.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/046_Exodus20_13-20_16/notes.md",
+    "available": true
+  },
+  "summary": {
+    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/046-exodus20-13-20-16/summary.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/046_Exodus20_13-20_16/046_Exodus20_13-20_16_summary.docx",
+    "sourceFormat": "docx",
+    "available": true,
+    "error": null
+  },
+  "map": null,
+  "resources": [
+    {
+      "name": "sinai_fire.jpg",
+      "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/046_Exodus20_13-20_16/resources/sinai_fire.jpg",
+      "path": "apps/courses/public/resources/03-section-exodusleviticusnumbersdeuteronomy/046-exodus20-13-20-16/sinai_fire.jpg",
+      "publicUrl": "/courses/resources/03-section-exodusleviticusnumbersdeuteronomy/046-exodus20-13-20-16/sinai_fire.jpg"
+    },
+    {
+      "name": "ten_commandments_delineation.docx",
+      "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/046_Exodus20_13-20_16/resources/ten_commandments_delineation.docx",
+      "path": "apps/courses/public/resources/03-section-exodusleviticusnumbersdeuteronomy/046-exodus20-13-20-16/ten_commandments_delineation.docx",
+      "publicUrl": "/courses/resources/03-section-exodusleviticusnumbersdeuteronomy/046-exodus20-13-20-16/ten_commandments_delineation.docx"
+    }
+  ],
+  "youtube": {
+    "videoId": "2PqEe8P-cNU",
+    "title": "Exodus 20:13-20:16",
+    "url": "https://www.youtube.com/watch?v=2PqEe8P-cNU&list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+    "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+    "position": 48,
+    "videoKind": "lesson",
+    "weekNumber": null,
+    "lessonSequenceNumber": 46,
+    "titleFormat": "passage",
+    "passageTitle": "Exodus 20:13-20:16",
+    "matchMethod": "passage-title",
+    "durationText": "50:33",
+    "thumbnailUrl": "https://i.ytimg.com/vi/2PqEe8P-cNU/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA1zLcTqjYTHq9zypX-lWPteJlkQQ"
+  },
+  "tags": [],
+  "topicTags": [],
+  "peopleTags": [],
+  "placeTags": [],
+  "source": {
+    "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/046_Exodus20_13-20_16",
+    "folderName": "046_Exodus20_13-20_16",
+    "notesPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/046_Exodus20_13-20_16/notes.md",
+    "summaryDocxPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/046_Exodus20_13-20_16/046_Exodus20_13-20_16_summary.docx",
+    "resourcesDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/046_Exodus20_13-20_16/resources",
+    "mapPath": null
+  }
+}

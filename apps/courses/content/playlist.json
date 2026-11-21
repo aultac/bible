@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
-  "fetchedAt": "2026-11-15T03:31:30.302Z",
+  "fetchedAt": "2026-11-21T03:37:33.661Z",
   "source": "youtube-playlist-page",
   "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
   "playlistUrl": "https://www.youtube.com/playlist?list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
   "title": "Know Your Bible",
   "channelName": null,
-  "videoCount": 47,
+  "videoCount": 48,
   "videos": [
     {
       "videoId": "_RL2-0FTPnY",
@@ -685,7 +685,7 @@
     },
     {
       "videoId": "G9cjuQV-P20",
-      "title": "Exodus 20:7-11",
+      "title": "Exodus 20:7-20:10",
       "url": "https://www.youtube.com/watch?v=G9cjuQV-P20&list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
       "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
       "position": 46,
@@ -693,14 +693,14 @@
       "weekNumber": null,
       "lessonSequenceNumber": 44,
       "titleFormat": "passage",
-      "passageTitle": "Exodus 20:7-11",
-      "matchMethod": "special",
+      "passageTitle": "Exodus 20:7-20:10",
+      "matchMethod": "passage-title",
       "durationText": "47:03",
       "thumbnailUrl": "https://i.ytimg.com/vi/G9cjuQV-P20/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA0Qjvd2veKKTx5-pmnRqAPvrNjMQ"
     },
     {
       "videoId": "hhi-TQTstz0",
-      "title": "Exodus 20:12-20:15",
+      "title": "Exodus 20:11-20:12",
       "url": "https://www.youtube.com/watch?v=hhi-TQTstz0&list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
       "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
       "position": 47,
@@ -708,14 +708,29 @@
       "weekNumber": null,
       "lessonSequenceNumber": 45,
       "titleFormat": "passage",
-      "passageTitle": "Exodus 20:12-20:15",
-      "matchMethod": "special",
+      "passageTitle": "Exodus 20:11-20:12",
+      "matchMethod": "passage-title",
       "durationText": "49:13",
       "thumbnailUrl": "https://i.ytimg.com/vi/hhi-TQTstz0/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD75aDnUUYU7AkA6l2f7Hv3NEpX5w"
+    },
+    {
+      "videoId": "2PqEe8P-cNU",
+      "title": "Exodus 20:13-20:16",
+      "url": "https://www.youtube.com/watch?v=2PqEe8P-cNU&list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+      "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+      "position": 48,
+      "videoKind": "lesson",
+      "weekNumber": null,
+      "lessonSequenceNumber": 46,
+      "titleFormat": "passage",
+      "passageTitle": "Exodus 20:13-20:16",
+      "matchMethod": "passage-title",
+      "durationText": "50:33",
+      "thumbnailUrl": "https://i.ytimg.com/vi/2PqEe8P-cNU/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA1zLcTqjYTHq9zypX-lWPteJlkQQ"
     }
   ],
   "matching": {
-    "specialMatchesFingerprint": "d1e7aa1190bdb08b391693cea77b9026a711e2c852c8095d171b6eed09e0d64b",
+    "specialMatchesFingerprint": "86b0241f3ad12dc249bd0b869d7d3628b17b04e5baa8c3f8ece071fbe7f38a24",
     "specialMatches": [
       {
         "videoId": "kwcLuB_3FAM",
@@ -770,29 +785,11 @@
         "status": "active",
         "currentVideoTitle": "Exodus 20:3-6",
         "currentLessonTitle": "Exodus 20:3-20:6"
-      },
-      {
-        "videoId": "G9cjuQV-P20",
-        "lessonSequenceNumber": 44,
-        "videoTitle": "Exodus 20:7-11",
-        "lessonTitle": "Exodus 20:7-20:11",
-        "status": "active",
-        "currentVideoTitle": "Exodus 20:7-11",
-        "currentLessonTitle": "Exodus 20:7-20:10"
-      },
-      {
-        "videoId": "hhi-TQTstz0",
-        "lessonSequenceNumber": 45,
-        "videoTitle": "Exodus 20:12-20:15",
-        "lessonTitle": "Exodus 20:11-20:12",
-        "status": "active",
-        "currentVideoTitle": "Exodus 20:12-20:15",
-        "currentLessonTitle": "Exodus 20:11-20:12"
       }
     ],
     "diagnostics": [],
-    "automaticMatchCount": 38,
-    "specialMatchCount": 8,
+    "automaticMatchCount": 41,
+    "specialMatchCount": 6,
     "unmatchedCount": 0,
     "ignoredCount": 1
   }

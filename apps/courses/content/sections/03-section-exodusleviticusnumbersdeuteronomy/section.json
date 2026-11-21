@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-15T03:33:22.940Z",
+  "generatedAt": "2026-11-21T03:38:14.222Z",
   "id": "03-section-exodusleviticusnumbersdeuteronomy",
   "slug": "03-section-exodusleviticusnumbersdeuteronomy",
   "sectionnum": 3,
@@ -21,7 +21,7 @@
     "Conquest",
     "Judges"
   ],
-  "lessonCount": 20,
+  "lessonCount": 21,
   "lessons": [
     {
       "id": "026-exodus1-1-1-16",
@@ -781,6 +781,44 @@
       "source": {
         "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/045_Exodus20_11-20_12",
         "folderName": "045_Exodus20_11-20_12"
+      }
+    },
+    {
+      "id": "046-exodus20-13-20-16",
+      "slug": "046-exodus20-13-20-16",
+      "sequenceNumber": 46,
+      "title": "Exodus 20:13-20:16",
+      "lessonKind": "passage",
+      "startVerse": "Exodus 20:13",
+      "endVerse": "Exodus 20:16",
+      "passage": {
+        "display": "Exodus 20:13-20:16",
+        "start": {
+          "bookId": "Exodus",
+          "chapter": 20,
+          "verse": 13,
+          "raw": "Exodus20_13",
+          "bookName": "Exodus"
+        },
+        "end": {
+          "bookId": "Exodus",
+          "chapter": 20,
+          "verse": 16,
+          "raw": "20_16",
+          "bookName": "Exodus"
+        },
+        "startVerse": "Exodus 20:13",
+        "endVerse": "Exodus 20:16",
+        "spansMultipleBooks": false,
+        "esvUrl": "https://www.esv.org/Exodus+20:13-20:16/"
+      },
+      "lessonPath": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/046-exodus20-13-20-16/lesson.json",
+      "notesAvailable": true,
+      "summaryAvailable": true,
+      "resourceCount": 2,
+      "source": {
+        "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/046_Exodus20_13-20_16",
+        "folderName": "046_Exodus20_13-20_16"
       }
     }
   ],
