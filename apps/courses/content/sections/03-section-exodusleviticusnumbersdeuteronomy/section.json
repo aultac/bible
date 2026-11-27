@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-21T03:38:14.222Z",
+  "generatedAt": "2026-11-27T00:15:05.946Z",
   "id": "03-section-exodusleviticusnumbersdeuteronomy",
   "slug": "03-section-exodusleviticusnumbersdeuteronomy",
   "sectionnum": 3,
@@ -21,7 +21,7 @@
     "Conquest",
     "Judges"
   ],
-  "lessonCount": 21,
+  "lessonCount": 23,
   "lessons": [
     {
       "id": "026-exodus1-1-1-16",
@@ -819,6 +819,82 @@
       "source": {
         "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/046_Exodus20_13-20_16",
         "folderName": "046_Exodus20_13-20_16"
+      }
+    },
+    {
+      "id": "047-exodus20-17-20-21",
+      "slug": "047-exodus20-17-20-21",
+      "sequenceNumber": 47,
+      "title": "Exodus 20:17-20:21",
+      "lessonKind": "passage",
+      "startVerse": "Exodus 20:17",
+      "endVerse": "Exodus 20:21",
+      "passage": {
+        "display": "Exodus 20:17-20:21",
+        "start": {
+          "bookId": "Exodus",
+          "chapter": 20,
+          "verse": 17,
+          "raw": "Exodus20_17",
+          "bookName": "Exodus"
+        },
+        "end": {
+          "bookId": "Exodus",
+          "chapter": 20,
+          "verse": 21,
+          "raw": "20_21",
+          "bookName": "Exodus"
+        },
+        "startVerse": "Exodus 20:17",
+        "endVerse": "Exodus 20:21",
+        "spansMultipleBooks": false,
+        "esvUrl": "https://www.esv.org/Exodus+20:17-20:21/"
+      },
+      "lessonPath": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/047-exodus20-17-20-21/lesson.json",
+      "notesAvailable": true,
+      "summaryAvailable": true,
+      "resourceCount": 3,
+      "source": {
+        "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/047_Exodus20_17-20_21",
+        "folderName": "047_Exodus20_17-20_21"
+      }
+    },
+    {
+      "id": "048-exodus20-22-21",
+      "slug": "048-exodus20-22-21",
+      "sequenceNumber": 48,
+      "title": "Exodus 20:22-21",
+      "lessonKind": "passage",
+      "startVerse": "Exodus 20:22",
+      "endVerse": "Exodus 21",
+      "passage": {
+        "display": "Exodus 20:22-21",
+        "start": {
+          "bookId": "Exodus",
+          "chapter": 20,
+          "verse": 22,
+          "raw": "Exodus20_22",
+          "bookName": "Exodus"
+        },
+        "end": {
+          "bookId": "Exodus",
+          "chapter": 21,
+          "verse": null,
+          "raw": "21",
+          "bookName": "Exodus"
+        },
+        "startVerse": "Exodus 20:22",
+        "endVerse": "Exodus 21",
+        "spansMultipleBooks": false,
+        "esvUrl": "https://www.esv.org/Exodus+20:22-21/"
+      },
+      "lessonPath": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/048-exodus20-22-21/lesson.json",
+      "notesAvailable": true,
+      "summaryAvailable": false,
+      "resourceCount": 0,
+      "source": {
+        "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/048_Exodus20_22-21",
+        "folderName": "048_Exodus20_22-21"
       }
     }
   ],

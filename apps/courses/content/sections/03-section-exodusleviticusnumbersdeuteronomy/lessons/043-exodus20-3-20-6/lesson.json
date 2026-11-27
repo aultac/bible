@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-10-30T18:07:00.553Z",
+  "generatedAt": "2026-11-27T00:15:05.946Z",
   "id": "043-exodus20-3-20-6",
   "slug": "043-exodus20-3-20-6",
   "sectionId": "03-section-exodusleviticusnumbersdeuteronomy",
@@ -47,7 +47,20 @@
     "available": true,
     "error": null
   },
-  "map": null,
+  "map": {
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/043_Exodus20_3-20_6/043_Exodus20_3-20_6.kmz",
+    "sourceFormat": "kmz",
+    "sourcePublicUrl": "/courses/maps/03-section-exodusleviticusnumbersdeuteronomy/043-exodus20-3-20-6/043_Exodus20_3-20_6.kmz",
+    "geoJsonPath": "apps/courses/public/maps/03-section-exodusleviticusnumbersdeuteronomy/043-exodus20-3-20-6/043_Exodus20_3-20_6.geojson",
+    "geoJsonPublicUrl": "/courses/maps/03-section-exodusleviticusnumbersdeuteronomy/043-exodus20-3-20-6/043_Exodus20_3-20_6.geojson",
+    "available": true,
+    "featureCount": 12,
+    "geometryTypes": [
+      "LineString",
+      "Point",
+      "Polygon"
+    ]
+  },
   "resources": [
     {
       "name": "1-peters_foot.jpg",
@@ -123,6 +136,6 @@
     "notesPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/043_Exodus20_3-20_6/notes.md",
     "summaryDocxPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/043_Exodus20_3-20_6/043_Exodus20_3-20_6_summary.docx",
     "resourcesDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/043_Exodus20_3-20_6/resources",
-    "mapPath": null
+    "mapPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/043_Exodus20_3-20_6/043_Exodus20_3-20_6.kmz"
   }
 }

@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-27T00:29:24.605Z",
+  "id": "047-exodus20-17-20-21",
+  "slug": "047-exodus20-17-20-21",
+  "sectionId": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sectionSlug": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sequenceNumber": 47,
+  "lessonKind": "passage",
+  "title": "Exodus 20:17-20:21",
+  "description": "",
+  "videoSummary": "God commands us not to covet anything our neighbor owns. The Israelites trembled in fear at the power of God, begging Moses to be their mediator, but Moses told them to let their fear of God keep them from sinning.",
+  "status": "published",
+  "publishReasons": [],
+  "startVerse": "Exodus 20:17",
+  "endVerse": "Exodus 20:21",
+  "passage": {
+    "display": "Exodus 20:17-20:21",
+    "start": {
+      "bookId": "Exodus",
+      "chapter": 20,
+      "verse": 17,
+      "raw": "Exodus20_17",
+      "bookName": "Exodus"
+    },
+    "end": {
+      "bookId": "Exodus",
+      "chapter": 20,
+      "verse": 21,
+      "raw": "20_21",
+      "bookName": "Exodus"
+    },
+    "startVerse": "Exodus 20:17",
+    "endVerse": "Exodus 20:21",
+    "spansMultipleBooks": false,
+    "esvUrl": "https://www.esv.org/Exodus+20:17-20:21/"
+  },
+  "notes": {
+    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/047-exodus20-17-20-21/notes.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/047_Exodus20_17-20_21/notes.md",
+    "available": true
+  },
+  "summary": {
+    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/047-exodus20-17-20-21/summary.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/047_Exodus20_17-20_21/047_Exodus20_17-20_21_summary.docx",
+    "sourceFormat": "docx",
+    "available": true,
+    "error": null
+  },
+  "map": null,
+  "resources": [
+    {
+      "name": "sinai_fire.jpg",
+      "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/047_Exodus20_17-20_21/resources/sinai_fire.jpg",
+      "path": "apps/courses/public/resources/03-section-exodusleviticusnumbersdeuteronomy/047-exodus20-17-20-21/sinai_fire.jpg",
+      "publicUrl": "/courses/resources/03-section-exodusleviticusnumbersdeuteronomy/047-exodus20-17-20-21/sinai_fire.jpg"
+    },
+    {
+      "name": "ten_commandments_delineation.docx",
+      "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/047_Exodus20_17-20_21/resources/ten_commandments_delineation.docx",
+      "path": "apps/courses/public/resources/03-section-exodusleviticusnumbersdeuteronomy/047-exodus20-17-20-21/ten_commandments_delineation.docx",
+      "publicUrl": "/courses/resources/03-section-exodusleviticusnumbersdeuteronomy/047-exodus20-17-20-21/ten_commandments_delineation.docx"
+    },
+    {
+      "name": "twentieth_century_motor_company.docx",
+      "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/047_Exodus20_17-20_21/resources/twentieth_century_motor_company.docx",
+      "path": "apps/courses/public/resources/03-section-exodusleviticusnumbersdeuteronomy/047-exodus20-17-20-21/twentieth_century_motor_company.docx",
+      "publicUrl": "/courses/resources/03-section-exodusleviticusnumbersdeuteronomy/047-exodus20-17-20-21/twentieth_century_motor_company.docx"
+    }
+  ],
+  "youtube": {
+    "videoId": "H8Uuw1up3d4",
+    "title": "Exodus 20:17 - 20:21",
+    "url": "https://www.youtube.com/watch?v=H8Uuw1up3d4&list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+    "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+    "position": 49,
+    "videoKind": "lesson",
+    "weekNumber": null,
+    "lessonSequenceNumber": 47,
+    "titleFormat": "unmatched",
+    "passageTitle": null,
+    "matchMethod": "special",
+    "durationText": "49:30",
+    "thumbnailUrl": "https://i.ytimg.com/vi/H8Uuw1up3d4/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBtnOxG0P8fXSHJAt_a7qOX1Z2taQ"
+  },
+  "tags": [],
+  "topicTags": [],
+  "peopleTags": [],
+  "placeTags": [],
+  "source": {
+    "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/047_Exodus20_17-20_21",
+    "folderName": "047_Exodus20_17-20_21",
+    "notesPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/047_Exodus20_17-20_21/notes.md",
+    "summaryDocxPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/047_Exodus20_17-20_21/047_Exodus20_17-20_21_summary.docx",
+    "resourcesDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/047_Exodus20_17-20_21/resources",
+    "mapPath": null
+  }
+}

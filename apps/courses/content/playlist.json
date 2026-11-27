@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
-  "fetchedAt": "2026-11-21T03:37:33.661Z",
+  "fetchedAt": "2026-11-27T00:14:09.793Z",
   "source": "youtube-playlist-page",
   "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
   "playlistUrl": "https://www.youtube.com/playlist?list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
   "title": "Know Your Bible",
   "channelName": null,
-  "videoCount": 48,
+  "videoCount": 49,
   "videos": [
     {
       "videoId": "_RL2-0FTPnY",
@@ -727,10 +727,25 @@
       "matchMethod": "passage-title",
       "durationText": "50:33",
       "thumbnailUrl": "https://i.ytimg.com/vi/2PqEe8P-cNU/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA1zLcTqjYTHq9zypX-lWPteJlkQQ"
+    },
+    {
+      "videoId": "H8Uuw1up3d4",
+      "title": "Exodus 20:17 - 20:21",
+      "url": "https://www.youtube.com/watch?v=H8Uuw1up3d4&list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+      "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+      "position": 49,
+      "videoKind": "lesson",
+      "weekNumber": null,
+      "lessonSequenceNumber": 47,
+      "titleFormat": "unmatched",
+      "passageTitle": null,
+      "matchMethod": "special",
+      "durationText": "49:30",
+      "thumbnailUrl": "https://i.ytimg.com/vi/H8Uuw1up3d4/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBtnOxG0P8fXSHJAt_a7qOX1Z2taQ"
     }
   ],
   "matching": {
-    "specialMatchesFingerprint": "86b0241f3ad12dc249bd0b869d7d3628b17b04e5baa8c3f8ece071fbe7f38a24",
+    "specialMatchesFingerprint": "a95ced4b563d1fccc39d038b67f89f0d64e93f296b2d8dae137af55ced6f182f",
     "specialMatches": [
       {
         "videoId": "kwcLuB_3FAM",
@@ -785,11 +800,20 @@
         "status": "active",
         "currentVideoTitle": "Exodus 20:3-6",
         "currentLessonTitle": "Exodus 20:3-20:6"
+      },
+      {
+        "videoId": "H8Uuw1up3d4",
+        "lessonSequenceNumber": 47,
+        "videoTitle": "Exodus 20:17 - 20:21",
+        "lessonTitle": "Exodus 20:17-20:21",
+        "status": "active",
+        "currentVideoTitle": "Exodus 20:17 - 20:21",
+        "currentLessonTitle": "Exodus 20:17-20:21"
       }
     ],
     "diagnostics": [],
     "automaticMatchCount": 41,
-    "specialMatchCount": 6,
+    "specialMatchCount": 7,
     "unmatchedCount": 0,
     "ignoredCount": 1
   }
