@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
-  "fetchedAt": "2026-11-27T00:14:09.793Z",
+  "fetchedAt": "2026-12-02T00:18:42.398Z",
   "source": "youtube-playlist-page",
   "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
   "playlistUrl": "https://www.youtube.com/playlist?list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
   "title": "Know Your Bible",
   "channelName": null,
-  "videoCount": 49,
+  "videoCount": 50,
   "videos": [
     {
       "videoId": "_RL2-0FTPnY",
@@ -742,6 +742,21 @@
       "matchMethod": "special",
       "durationText": "49:30",
       "thumbnailUrl": "https://i.ytimg.com/vi/H8Uuw1up3d4/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBtnOxG0P8fXSHJAt_a7qOX1Z2taQ"
+    },
+    {
+      "videoId": "dE8uQCAy5P4",
+      "title": "Exodus 20:22-21:4",
+      "url": "https://www.youtube.com/watch?v=dE8uQCAy5P4&list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+      "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+      "position": 50,
+      "videoKind": "lesson",
+      "weekNumber": null,
+      "lessonSequenceNumber": 48,
+      "titleFormat": "passage",
+      "passageTitle": "Exodus 20:22-21:4",
+      "matchMethod": "passage-title",
+      "durationText": "50:40",
+      "thumbnailUrl": "https://i.ytimg.com/vi/dE8uQCAy5P4/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBRdQxJ9_IKl-zl2xaT5fvAvKjYSw"
     }
   ],
   "matching": {
@@ -812,7 +827,7 @@
       }
     ],
     "diagnostics": [],
-    "automaticMatchCount": 41,
+    "automaticMatchCount": 42,
     "specialMatchCount": 7,
     "unmatchedCount": 0,
     "ignoredCount": 1

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-02T00:21:31.090Z",
+  "id": "049-exodus21-5-22",
+  "slug": "049-exodus21-5-22",
+  "sectionId": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sectionSlug": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sequenceNumber": 49,
+  "lessonKind": "passage",
+  "title": "Exodus 21:5-22",
+  "description": "",
+  "videoSummary": null,
+  "status": "published",
+  "publishReasons": [],
+  "startVerse": "Exodus 21:5",
+  "endVerse": "Exodus 22",
+  "passage": {
+    "display": "Exodus 21:5-22",
+    "start": {
+      "bookId": "Exodus",
+      "chapter": 21,
+      "verse": 5,
+      "raw": "Exodus21_5",
+      "bookName": "Exodus"
+    },
+    "end": {
+      "bookId": "Exodus",
+      "chapter": 22,
+      "verse": null,
+      "raw": "22",
+      "bookName": "Exodus"
+    },
+    "startVerse": "Exodus 21:5",
+    "endVerse": "Exodus 22",
+    "spansMultipleBooks": false,
+    "esvUrl": "https://www.esv.org/Exodus+21:5-22/"
+  },
+  "notes": {
+    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/049-exodus21-5-22/notes.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_5-22/notes.md",
+    "available": true
+  },
+  "summary": {
+    "path": null,
+    "sourcePath": null,
+    "sourceFormat": null,
+    "available": false,
+    "error": null
+  },
+  "map": null,
+  "resources": [
+    {
+      "name": "ten_slavery_commands.docx",
+      "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_5-22/resources/ten_slavery_commands.docx",
+      "path": "apps/courses/public/resources/03-section-exodusleviticusnumbersdeuteronomy/049-exodus21-5-22/ten_slavery_commands.docx",
+      "publicUrl": "/courses/resources/03-section-exodusleviticusnumbersdeuteronomy/049-exodus21-5-22/ten_slavery_commands.docx"
+    }
+  ],
+  "youtube": null,
+  "tags": [],
+  "topicTags": [],
+  "peopleTags": [],
+  "placeTags": [],
+  "source": {
+    "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_5-22",
+    "folderName": "049_Exodus21_5-22",
+    "notesPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_5-22/notes.md",
+    "summaryDocxPath": null,
+    "resourcesDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_5-22/resources",
+    "mapPath": null
+  }
+}

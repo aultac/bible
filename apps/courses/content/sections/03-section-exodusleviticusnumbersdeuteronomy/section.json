@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-27T00:15:05.946Z",
+  "generatedAt": "2026-12-02T00:21:31.090Z",
   "id": "03-section-exodusleviticusnumbersdeuteronomy",
   "slug": "03-section-exodusleviticusnumbersdeuteronomy",
   "sectionnum": 3,
@@ -21,7 +21,7 @@
     "Conquest",
     "Judges"
   ],
-  "lessonCount": 23,
+  "lessonCount": 24,
   "lessons": [
     {
       "id": "026-exodus1-1-1-16",
@@ -860,15 +860,15 @@
       }
     },
     {
-      "id": "048-exodus20-22-21",
-      "slug": "048-exodus20-22-21",
+      "id": "048-exodus20-22-21-4",
+      "slug": "048-exodus20-22-21-4",
       "sequenceNumber": 48,
-      "title": "Exodus 20:22-21",
+      "title": "Exodus 20:22-21:4",
       "lessonKind": "passage",
       "startVerse": "Exodus 20:22",
-      "endVerse": "Exodus 21",
+      "endVerse": "Exodus 21:4",
       "passage": {
-        "display": "Exodus 20:22-21",
+        "display": "Exodus 20:22-21:4",
         "start": {
           "bookId": "Exodus",
           "chapter": 20,
@@ -879,22 +879,60 @@
         "end": {
           "bookId": "Exodus",
           "chapter": 21,
-          "verse": null,
-          "raw": "21",
+          "verse": 4,
+          "raw": "21_4",
           "bookName": "Exodus"
         },
         "startVerse": "Exodus 20:22",
-        "endVerse": "Exodus 21",
+        "endVerse": "Exodus 21:4",
         "spansMultipleBooks": false,
-        "esvUrl": "https://www.esv.org/Exodus+20:22-21/"
+        "esvUrl": "https://www.esv.org/Exodus+20:22-21:4/"
       },
-      "lessonPath": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/048-exodus20-22-21/lesson.json",
+      "lessonPath": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/048-exodus20-22-21-4/lesson.json",
+      "notesAvailable": true,
+      "summaryAvailable": true,
+      "resourceCount": 1,
+      "source": {
+        "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/048_Exodus20_22-21_4",
+        "folderName": "048_Exodus20_22-21_4"
+      }
+    },
+    {
+      "id": "049-exodus21-5-22",
+      "slug": "049-exodus21-5-22",
+      "sequenceNumber": 49,
+      "title": "Exodus 21:5-22",
+      "lessonKind": "passage",
+      "startVerse": "Exodus 21:5",
+      "endVerse": "Exodus 22",
+      "passage": {
+        "display": "Exodus 21:5-22",
+        "start": {
+          "bookId": "Exodus",
+          "chapter": 21,
+          "verse": 5,
+          "raw": "Exodus21_5",
+          "bookName": "Exodus"
+        },
+        "end": {
+          "bookId": "Exodus",
+          "chapter": 22,
+          "verse": null,
+          "raw": "22",
+          "bookName": "Exodus"
+        },
+        "startVerse": "Exodus 21:5",
+        "endVerse": "Exodus 22",
+        "spansMultipleBooks": false,
+        "esvUrl": "https://www.esv.org/Exodus+21:5-22/"
+      },
+      "lessonPath": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/049-exodus21-5-22/lesson.json",
       "notesAvailable": true,
       "summaryAvailable": false,
-      "resourceCount": 0,
+      "resourceCount": 1,
       "source": {
-        "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/048_Exodus20_22-21",
-        "folderName": "048_Exodus20_22-21"
+        "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_5-22",
+        "folderName": "049_Exodus21_5-22"
       }
     }
   ],

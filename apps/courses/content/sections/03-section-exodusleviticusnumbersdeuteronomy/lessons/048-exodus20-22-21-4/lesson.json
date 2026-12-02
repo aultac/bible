@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-02T00:21:31.090Z",
+  "id": "048-exodus20-22-21-4",
+  "slug": "048-exodus20-22-21-4",
+  "sectionId": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sectionSlug": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sequenceNumber": 48,
+  "lessonKind": "passage",
+  "title": "Exodus 20:22-21:4",
+  "description": "",
+  "videoSummary": "God instructs how to properly construct altars to make sacrifices to Him and begins the case law with rules for male eved.",
+  "status": "published",
+  "publishReasons": [],
+  "startVerse": "Exodus 20:22",
+  "endVerse": "Exodus 21:4",
+  "passage": {
+    "display": "Exodus 20:22-21:4",
+    "start": {
+      "bookId": "Exodus",
+      "chapter": 20,
+      "verse": 22,
+      "raw": "Exodus20_22",
+      "bookName": "Exodus"
+    },
+    "end": {
+      "bookId": "Exodus",
+      "chapter": 21,
+      "verse": 4,
+      "raw": "21_4",
+      "bookName": "Exodus"
+    },
+    "startVerse": "Exodus 20:22",
+    "endVerse": "Exodus 21:4",
+    "spansMultipleBooks": false,
+    "esvUrl": "https://www.esv.org/Exodus+20:22-21:4/"
+  },
+  "notes": {
+    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/048-exodus20-22-21-4/notes.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/048_Exodus20_22-21_4/notes.md",
+    "available": true
+  },
+  "summary": {
+    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/048-exodus20-22-21-4/summary.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/048_Exodus20_22-21_4/048_Exodus20_22-21_4_summary.docx",
+    "sourceFormat": "docx",
+    "available": true,
+    "error": null
+  },
+  "map": {
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/048_Exodus20_22-21_4/048_Exodus20_22-21_4.kmz",
+    "sourceFormat": "kmz",
+    "sourcePublicUrl": "/courses/maps/03-section-exodusleviticusnumbersdeuteronomy/048-exodus20-22-21-4/048_Exodus20_22-21_4.kmz",
+    "geoJsonPath": "apps/courses/public/maps/03-section-exodusleviticusnumbersdeuteronomy/048-exodus20-22-21-4/048_Exodus20_22-21_4.geojson",
+    "geoJsonPublicUrl": "/courses/maps/03-section-exodusleviticusnumbersdeuteronomy/048-exodus20-22-21-4/048_Exodus20_22-21_4.geojson",
+    "available": true,
+    "featureCount": 18,
+    "geometryTypes": [
+      "Point"
+    ]
+  },
+  "resources": [
+    {
+      "name": "ten_slavery_commands.docx",
+      "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/048_Exodus20_22-21_4/resources/ten_slavery_commands.docx",
+      "path": "apps/courses/public/resources/03-section-exodusleviticusnumbersdeuteronomy/048-exodus20-22-21-4/ten_slavery_commands.docx",
+      "publicUrl": "/courses/resources/03-section-exodusleviticusnumbersdeuteronomy/048-exodus20-22-21-4/ten_slavery_commands.docx"
+    }
+  ],
+  "youtube": {
+    "videoId": "dE8uQCAy5P4",
+    "title": "Exodus 20:22-21:4",
+    "url": "https://www.youtube.com/watch?v=dE8uQCAy5P4&list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+    "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+    "position": 50,
+    "videoKind": "lesson",
+    "weekNumber": null,
+    "lessonSequenceNumber": 48,
+    "titleFormat": "passage",
+    "passageTitle": "Exodus 20:22-21:4",
+    "matchMethod": "passage-title",
+    "durationText": "50:40",
+    "thumbnailUrl": "https://i.ytimg.com/vi/dE8uQCAy5P4/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBRdQxJ9_IKl-zl2xaT5fvAvKjYSw"
+  },
+  "tags": [],
+  "topicTags": [],
+  "peopleTags": [],
+  "placeTags": [],
+  "source": {
+    "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/048_Exodus20_22-21_4",
+    "folderName": "048_Exodus20_22-21_4",
+    "notesPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/048_Exodus20_22-21_4/notes.md",
+    "summaryDocxPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/048_Exodus20_22-21_4/048_Exodus20_22-21_4_summary.docx",
+    "resourcesDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/048_Exodus20_22-21_4/resources",
+    "mapPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/048_Exodus20_22-21_4/048_Exodus20_22-21_4.kmz"
+  }
+}
