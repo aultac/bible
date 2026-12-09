@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-02T00:21:31.090Z",
-  "id": "049-exodus21-5-22",
-  "slug": "049-exodus21-5-22",
+  "generatedAt": "2026-12-09T01:29:11.955Z",
+  "id": "050-exodus21-5-22",
+  "slug": "050-exodus21-5-22",
   "sectionId": "03-section-exodusleviticusnumbersdeuteronomy",
   "sectionSlug": "03-section-exodusleviticusnumbersdeuteronomy",
-  "sequenceNumber": 49,
+  "sequenceNumber": 50,
   "lessonKind": "passage",
   "title": "Exodus 21:5-22",
   "description": "",
@@ -36,8 +36,8 @@
     "esvUrl": "https://www.esv.org/Exodus+21:5-22/"
   },
   "notes": {
-    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/049-exodus21-5-22/notes.md",
-    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_5-22/notes.md",
+    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/050-exodus21-5-22/notes.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/050_Exodus21_5-22/notes.md",
     "available": true
   },
   "summary": {
@@ -48,25 +48,18 @@
     "error": null
   },
   "map": null,
-  "resources": [
-    {
-      "name": "ten_slavery_commands.docx",
-      "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_5-22/resources/ten_slavery_commands.docx",
-      "path": "apps/courses/public/resources/03-section-exodusleviticusnumbersdeuteronomy/049-exodus21-5-22/ten_slavery_commands.docx",
-      "publicUrl": "/courses/resources/03-section-exodusleviticusnumbersdeuteronomy/049-exodus21-5-22/ten_slavery_commands.docx"
-    }
-  ],
+  "resources": [],
   "youtube": null,
   "tags": [],
   "topicTags": [],
   "peopleTags": [],
   "placeTags": [],
   "source": {
-    "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_5-22",
-    "folderName": "049_Exodus21_5-22",
-    "notesPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_5-22/notes.md",
+    "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/050_Exodus21_5-22",
+    "folderName": "050_Exodus21_5-22",
+    "notesPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/050_Exodus21_5-22/notes.md",
     "summaryDocxPath": null,
-    "resourcesDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_5-22/resources",
+    "resourcesDirectory": null,
     "mapPath": null
   }
 }

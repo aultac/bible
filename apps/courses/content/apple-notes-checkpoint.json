@@ -1,28 +1,36 @@
 {
   "schemaVersion": 1,
   "kind": "apple-notes-applied-checkpoint",
-  "appliedAt": "2026-12-02T00:21:32.454Z",
+  "appliedAt": "2026-12-09T01:29:13.440Z",
   "source": {
     "accountName": "iCloud",
     "folderName": "FBT Sunday School"
   },
-  "noteCount": 50,
+  "noteCount": 51,
   "notes": [
     {
-      "id": "x-coredata://2A1595F3-82A3-48B7-B27F-88C849B4AE10/ICNote/p557",
-      "title": "048_Exodus20_22-21_4",
-      "createdAt": "2026-11-22T19:22:55.000Z",
-      "updatedAt": "2026-12-02T00:00:15.000Z",
-      "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/048_Exodus20_22-21_4",
-      "sourceMarkdownHash": "496d625bb150dce85fddb49216388592"
+      "id": "x-coredata://2A1595F3-82A3-48B7-B27F-88C849B4AE10/ICNote/p559",
+      "title": "050_Exodus21_5-22",
+      "createdAt": "2026-12-07T02:32:12.000Z",
+      "updatedAt": "2026-12-08T18:33:35.000Z",
+      "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/050_Exodus21_5-22",
+      "sourceMarkdownHash": "a0d28c4464afa33e5d85921ab977b89a"
     },
     {
       "id": "x-coredata://2A1595F3-82A3-48B7-B27F-88C849B4AE10/ICNote/p558",
-      "title": "049_Exodus21_5-22",
+      "title": "049_Exodus21_3-21_4",
       "createdAt": "2026-11-29T20:49:01.000Z",
-      "updatedAt": "2026-12-01T01:02:52.000Z",
-      "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_5-22",
-      "sourceMarkdownHash": "19706c81032da71f1e3b82f967dda37f"
+      "updatedAt": "2026-12-07T02:54:07.000Z",
+      "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_3-21_4",
+      "sourceMarkdownHash": "f26f7422620ffa0b38c8598887959da4"
+    },
+    {
+      "id": "x-coredata://2A1595F3-82A3-48B7-B27F-88C849B4AE10/ICNote/p557",
+      "title": "048_Exodus20_22-21_2",
+      "createdAt": "2026-11-22T19:22:55.000Z",
+      "updatedAt": "2026-12-07T02:32:26.000Z",
+      "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/048_Exodus20_22-21_2",
+      "sourceMarkdownHash": "1b277ab3ce8900fd9da2f54d3702105c"
     },
     {
       "id": "x-coredata://2A1595F3-82A3-48B7-B27F-88C849B4AE10/ICNote/p555",

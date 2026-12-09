@@ -1,4 +1,4 @@
-# 048_Exodus20_22-21_4
+# 048_Exodus20_22-21_2
 
 SINAI VS. ZION: On top of Mount Sinai, Yahweh stands in fire and smoke and thunder. Terrifying. On the top of Mount Zion, Yahweh voluntarily hangs, in unimaginable pain, crucified to save us. **The contrast could not be starker, and yet this is our God.** This is the God we follow. Who loves justice, who hates evil, and who sacrificed himself to save sinners like us even while we were still sinners.
 

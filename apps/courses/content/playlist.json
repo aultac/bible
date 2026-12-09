@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
-  "fetchedAt": "2026-12-02T00:18:42.398Z",
+  "fetchedAt": "2026-12-09T01:28:49.548Z",
   "source": "youtube-playlist-page",
   "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
   "playlistUrl": "https://www.youtube.com/playlist?list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
   "title": "Know Your Bible",
   "channelName": null,
-  "videoCount": 50,
+  "videoCount": 51,
   "videos": [
     {
       "videoId": "_RL2-0FTPnY",
@@ -745,7 +745,7 @@
     },
     {
       "videoId": "dE8uQCAy5P4",
-      "title": "Exodus 20:22-21:4",
+      "title": "Exodus 20:22-21:2",
       "url": "https://www.youtube.com/watch?v=dE8uQCAy5P4&list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
       "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
       "position": 50,
@@ -753,10 +753,25 @@
       "weekNumber": null,
       "lessonSequenceNumber": 48,
       "titleFormat": "passage",
-      "passageTitle": "Exodus 20:22-21:4",
+      "passageTitle": "Exodus 20:22-21:2",
       "matchMethod": "passage-title",
       "durationText": "50:40",
       "thumbnailUrl": "https://i.ytimg.com/vi/dE8uQCAy5P4/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBRdQxJ9_IKl-zl2xaT5fvAvKjYSw"
+    },
+    {
+      "videoId": "Rgp1qae_QjI",
+      "title": "Exodus 21:3-21:4",
+      "url": "https://www.youtube.com/watch?v=Rgp1qae_QjI&list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+      "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+      "position": 51,
+      "videoKind": "lesson",
+      "weekNumber": null,
+      "lessonSequenceNumber": 49,
+      "titleFormat": "passage",
+      "passageTitle": "Exodus 21:3-21:4",
+      "matchMethod": "passage-title",
+      "durationText": "47:28",
+      "thumbnailUrl": "https://i.ytimg.com/vi/Rgp1qae_QjI/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCSjjZbGsKCFBRv7kHYuj-k1VwXsA"
     }
   ],
   "matching": {
@@ -827,7 +842,7 @@
       }
     ],
     "diagnostics": [],
-    "automaticMatchCount": 42,
+    "automaticMatchCount": 43,
     "specialMatchCount": 7,
     "unmatchedCount": 0,
     "ignoredCount": 1

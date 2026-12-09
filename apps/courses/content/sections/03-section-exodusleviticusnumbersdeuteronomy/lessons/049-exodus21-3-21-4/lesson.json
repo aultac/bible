@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-09T01:29:11.955Z",
+  "id": "049-exodus21-3-21-4",
+  "slug": "049-exodus21-3-21-4",
+  "sectionId": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sectionSlug": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sequenceNumber": 49,
+  "lessonKind": "passage",
+  "title": "Exodus 21:3-21:4",
+  "description": "",
+  "videoSummary": "After 6 years an eved would leave service to his master with the same relational status as he came in.",
+  "status": "published",
+  "publishReasons": [],
+  "startVerse": "Exodus 21:3",
+  "endVerse": "Exodus 21:4",
+  "passage": {
+    "display": "Exodus 21:3-21:4",
+    "start": {
+      "bookId": "Exodus",
+      "chapter": 21,
+      "verse": 3,
+      "raw": "Exodus21_3",
+      "bookName": "Exodus"
+    },
+    "end": {
+      "bookId": "Exodus",
+      "chapter": 21,
+      "verse": 4,
+      "raw": "21_4",
+      "bookName": "Exodus"
+    },
+    "startVerse": "Exodus 21:3",
+    "endVerse": "Exodus 21:4",
+    "spansMultipleBooks": false,
+    "esvUrl": "https://www.esv.org/Exodus+21:3-21:4/"
+  },
+  "notes": {
+    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/049-exodus21-3-21-4/notes.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_3-21_4/notes.md",
+    "available": true
+  },
+  "summary": {
+    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/049-exodus21-3-21-4/summary.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_3-21_4/049_Exodus21_3-21_4_summary.docx",
+    "sourceFormat": "docx",
+    "available": true,
+    "error": null
+  },
+  "map": null,
+  "resources": [
+    {
+      "name": "ten_slavery_commands.docx",
+      "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_3-21_4/resources/ten_slavery_commands.docx",
+      "path": "apps/courses/public/resources/03-section-exodusleviticusnumbersdeuteronomy/049-exodus21-3-21-4/ten_slavery_commands.docx",
+      "publicUrl": "/courses/resources/03-section-exodusleviticusnumbersdeuteronomy/049-exodus21-3-21-4/ten_slavery_commands.docx"
+    }
+  ],
+  "youtube": {
+    "videoId": "Rgp1qae_QjI",
+    "title": "Exodus 21:3-21:4",
+    "url": "https://www.youtube.com/watch?v=Rgp1qae_QjI&list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+    "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+    "position": 51,
+    "videoKind": "lesson",
+    "weekNumber": null,
+    "lessonSequenceNumber": 49,
+    "titleFormat": "passage",
+    "passageTitle": "Exodus 21:3-21:4",
+    "matchMethod": "passage-title",
+    "durationText": "47:28",
+    "thumbnailUrl": "https://i.ytimg.com/vi/Rgp1qae_QjI/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCSjjZbGsKCFBRv7kHYuj-k1VwXsA"
+  },
+  "tags": [],
+  "topicTags": [],
+  "peopleTags": [],
+  "placeTags": [],
+  "source": {
+    "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_3-21_4",
+    "folderName": "049_Exodus21_3-21_4",
+    "notesPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_3-21_4/notes.md",
+    "summaryDocxPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_3-21_4/049_Exodus21_3-21_4_summary.docx",
+    "resourcesDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/049_Exodus21_3-21_4/resources",
+    "mapPath": null
+  }
+}
