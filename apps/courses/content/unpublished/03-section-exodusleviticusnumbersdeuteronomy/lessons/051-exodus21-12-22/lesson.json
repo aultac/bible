@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-18T02:20:36.314Z",
+  "id": "051-exodus21-12-22",
+  "slug": "051-exodus21-12-22",
+  "sectionId": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sectionSlug": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sequenceNumber": 51,
+  "lessonKind": "passage",
+  "title": "Exodus 21:12-22",
+  "description": "",
+  "videoSummary": null,
+  "status": "NOPUBLISH",
+  "publishReasons": [
+    {
+      "type": "notes-content",
+      "path": "notes.md"
+    }
+  ],
+  "startVerse": "Exodus 21:12",
+  "endVerse": "Exodus 22",
+  "passage": {
+    "display": "Exodus 21:12-22",
+    "start": {
+      "bookId": "Exodus",
+      "chapter": 21,
+      "verse": 12,
+      "raw": "Exodus21_12",
+      "bookName": "Exodus"
+    },
+    "end": {
+      "bookId": "Exodus",
+      "chapter": 22,
+      "verse": null,
+      "raw": "22",
+      "bookName": "Exodus"
+    },
+    "startVerse": "Exodus 21:12",
+    "endVerse": "Exodus 22",
+    "spansMultipleBooks": false,
+    "esvUrl": "https://www.esv.org/Exodus+21:12-22/"
+  },
+  "notes": {
+    "path": "apps/courses/content/unpublished/03-section-exodusleviticusnumbersdeuteronomy/lessons/051-exodus21-12-22/notes.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/051_Exodus21_12-22/notes.md",
+    "available": true
+  },
+  "summary": {
+    "path": null,
+    "sourcePath": null,
+    "sourceFormat": null,
+    "available": false,
+    "error": null
+  },
+  "map": null,
+  "resources": [],
+  "youtube": null,
+  "tags": [],
+  "topicTags": [],
+  "peopleTags": [],
+  "placeTags": [],
+  "source": {
+    "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/051_Exodus21_12-22",
+    "folderName": "051_Exodus21_12-22",
+    "notesPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/051_Exodus21_12-22/notes.md",
+    "summaryDocxPath": null,
+    "resourcesDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/051_Exodus21_12-22/resources",
+    "mapPath": null
+  }
+}

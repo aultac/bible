@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T01:29:11.955Z",
+  "generatedAt": "2026-12-18T02:20:36.314Z",
   "id": "03-section-exodusleviticusnumbersdeuteronomy",
   "slug": "03-section-exodusleviticusnumbersdeuteronomy",
   "sectionnum": 3,
@@ -936,15 +936,15 @@
       }
     },
     {
-      "id": "050-exodus21-5-22",
-      "slug": "050-exodus21-5-22",
+      "id": "050-exodus21-5-21-11",
+      "slug": "050-exodus21-5-21-11",
       "sequenceNumber": 50,
-      "title": "Exodus 21:5-22",
+      "title": "Exodus 21:5-21:11",
       "lessonKind": "passage",
       "startVerse": "Exodus 21:5",
-      "endVerse": "Exodus 22",
+      "endVerse": "Exodus 21:11",
       "passage": {
-        "display": "Exodus 21:5-22",
+        "display": "Exodus 21:5-21:11",
         "start": {
           "bookId": "Exodus",
           "chapter": 21,
@@ -954,23 +954,23 @@
         },
         "end": {
           "bookId": "Exodus",
-          "chapter": 22,
-          "verse": null,
-          "raw": "22",
+          "chapter": 21,
+          "verse": 11,
+          "raw": "21_11",
           "bookName": "Exodus"
         },
         "startVerse": "Exodus 21:5",
-        "endVerse": "Exodus 22",
+        "endVerse": "Exodus 21:11",
         "spansMultipleBooks": false,
-        "esvUrl": "https://www.esv.org/Exodus+21:5-22/"
+        "esvUrl": "https://www.esv.org/Exodus+21:5-21:11/"
       },
-      "lessonPath": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/050-exodus21-5-22/lesson.json",
+      "lessonPath": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/050-exodus21-5-21-11/lesson.json",
       "notesAvailable": true,
-      "summaryAvailable": false,
+      "summaryAvailable": true,
       "resourceCount": 0,
       "source": {
-        "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/050_Exodus21_5-22",
-        "folderName": "050_Exodus21_5-22"
+        "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/050_Exodus21_5-21_11",
+        "folderName": "050_Exodus21_5-21_11"
       }
     }
   ],

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-18T02:20:36.314Z",
+  "id": "050-exodus21-5-21-11",
+  "slug": "050-exodus21-5-21-11",
+  "sectionId": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sectionSlug": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sequenceNumber": 50,
+  "lessonKind": "passage",
+  "title": "Exodus 21:5-21:11",
+  "description": "",
+  "videoSummary": "A male eved may publicly pierce his ear to demonstrate love for his master and permanent servitude, and God also provided many safeguards to ensure proper treatment of a female amah (maidservant).",
+  "status": "published",
+  "publishReasons": [],
+  "startVerse": "Exodus 21:5",
+  "endVerse": "Exodus 21:11",
+  "passage": {
+    "display": "Exodus 21:5-21:11",
+    "start": {
+      "bookId": "Exodus",
+      "chapter": 21,
+      "verse": 5,
+      "raw": "Exodus21_5",
+      "bookName": "Exodus"
+    },
+    "end": {
+      "bookId": "Exodus",
+      "chapter": 21,
+      "verse": 11,
+      "raw": "21_11",
+      "bookName": "Exodus"
+    },
+    "startVerse": "Exodus 21:5",
+    "endVerse": "Exodus 21:11",
+    "spansMultipleBooks": false,
+    "esvUrl": "https://www.esv.org/Exodus+21:5-21:11/"
+  },
+  "notes": {
+    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/050-exodus21-5-21-11/notes.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/050_Exodus21_5-21_11/notes.md",
+    "available": true
+  },
+  "summary": {
+    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/050-exodus21-5-21-11/summary.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/050_Exodus21_5-21_11/050_Exodus21_5-21_11_summary.docx",
+    "sourceFormat": "docx",
+    "available": true,
+    "error": null
+  },
+  "map": null,
+  "resources": [],
+  "youtube": {
+    "videoId": "i3qwNYXVBSM",
+    "title": "Exodus 21:5 - 21:11",
+    "url": "https://www.youtube.com/watch?v=i3qwNYXVBSM&list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+    "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+    "position": 52,
+    "videoKind": "lesson",
+    "weekNumber": null,
+    "lessonSequenceNumber": 50,
+    "titleFormat": "unmatched",
+    "passageTitle": null,
+    "matchMethod": "special",
+    "durationText": "50:04",
+    "thumbnailUrl": "https://i.ytimg.com/vi/i3qwNYXVBSM/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBR63LAc21f1v1EW2uqUWYc9dfdgg"
+  },
+  "tags": [],
+  "topicTags": [],
+  "peopleTags": [],
+  "placeTags": [],
+  "source": {
+    "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/050_Exodus21_5-21_11",
+    "folderName": "050_Exodus21_5-21_11",
+    "notesPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/050_Exodus21_5-21_11/notes.md",
+    "summaryDocxPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/050_Exodus21_5-21_11/050_Exodus21_5-21_11_summary.docx",
+    "resourcesDirectory": null,
+    "mapPath": null
+  }
+}
