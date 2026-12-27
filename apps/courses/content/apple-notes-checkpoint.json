@@ -1,20 +1,28 @@
 {
   "schemaVersion": 1,
   "kind": "apple-notes-applied-checkpoint",
-  "appliedAt": "2026-12-18T02:20:37.729Z",
+  "appliedAt": "2026-12-27T02:41:09.369Z",
   "source": {
     "accountName": "iCloud",
     "folderName": "FBT Sunday School"
   },
-  "noteCount": 52,
+  "noteCount": 53,
   "notes": [
     {
+      "id": "x-coredata://2A1595F3-82A3-48B7-B27F-88C849B4AE10/ICNote/p566",
+      "title": "052_Exodus21_23-23",
+      "createdAt": "2026-12-20T19:18:53.000Z",
+      "updatedAt": "2026-12-26T21:28:57.000Z",
+      "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/052_Exodus21_22-21_23",
+      "sourceMarkdownHash": "d49f0b93a0349686a4fc57da411264ac"
+    },
+    {
       "id": "x-coredata://2A1595F3-82A3-48B7-B27F-88C849B4AE10/ICNote/p564",
-      "title": "051_Exodus21_12-22",
+      "title": "051_Exodus21_12-21_22",
       "createdAt": "2026-12-14T11:29:11.000Z",
-      "updatedAt": "2026-12-18T02:16:30.000Z",
-      "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/051_Exodus21_12-22",
-      "sourceMarkdownHash": "570af1e9e14b8a25d7403f1eafa07a6a"
+      "updatedAt": "2026-12-20T19:20:34.000Z",
+      "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/051_Exodus21_12-21_22",
+      "sourceMarkdownHash": "a987c51bd7049a79374bedc0dc6c5b4a"
     },
     {
       "id": "x-coredata://2A1595F3-82A3-48B7-B27F-88C849B4AE10/ICNote/p559",

@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
-  "fetchedAt": "2026-12-16T18:06:06.681Z",
+  "fetchedAt": "2026-12-27T02:40:23.865Z",
   "source": "youtube-playlist-page",
   "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
   "playlistUrl": "https://www.youtube.com/playlist?list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
   "title": "Know Your Bible",
   "channelName": null,
-  "videoCount": 52,
+  "videoCount": 53,
   "videos": [
     {
       "videoId": "_RL2-0FTPnY",
@@ -787,10 +787,25 @@
       "matchMethod": "special",
       "durationText": "50:04",
       "thumbnailUrl": "https://i.ytimg.com/vi/i3qwNYXVBSM/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBR63LAc21f1v1EW2uqUWYc9dfdgg"
+    },
+    {
+      "videoId": "gffRTcfLVno",
+      "title": "Exodus 21:12-21:27",
+      "url": "https://www.youtube.com/watch?v=gffRTcfLVno&list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+      "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+      "position": 53,
+      "videoKind": "lesson",
+      "weekNumber": null,
+      "lessonSequenceNumber": 51,
+      "titleFormat": "passage",
+      "passageTitle": "Exodus 21:12-21:27",
+      "matchMethod": "special",
+      "durationText": "49:17",
+      "thumbnailUrl": "https://i.ytimg.com/vi/gffRTcfLVno/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLB5gyTbjLHLcAdxH2oVtoOZTJLymg"
     }
   ],
   "matching": {
-    "specialMatchesFingerprint": "4a654ef4bd5cf28ecaee7f8835d7cbd23d3926d96bca8ca031bc7e8b087322cc",
+    "specialMatchesFingerprint": "4c561ef1f8fbe85166b4e9cf00f1b6e4f9033f35703b68afd03e342c9bcc59cf",
     "specialMatches": [
       {
         "videoId": "kwcLuB_3FAM",
@@ -863,11 +878,20 @@
         "status": "active",
         "currentVideoTitle": "Exodus 21:5 - 21:11",
         "currentLessonTitle": "Exodus 21:5-21:11"
+      },
+      {
+        "videoId": "gffRTcfLVno",
+        "lessonSequenceNumber": 51,
+        "videoTitle": "Exodus 21:12-21:27",
+        "lessonTitle": "Exodus 21:12-21:22",
+        "status": "active",
+        "currentVideoTitle": "Exodus 21:12-21:27",
+        "currentLessonTitle": "Exodus 21:12-21:22"
       }
     ],
     "diagnostics": [],
     "automaticMatchCount": 43,
-    "specialMatchCount": 8,
+    "specialMatchCount": 9,
     "unmatchedCount": 0,
     "ignoredCount": 1
   }

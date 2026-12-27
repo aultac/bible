@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-27T02:41:07.839Z",
+  "id": "051-exodus21-12-21-22",
+  "slug": "051-exodus21-12-21-22",
+  "sectionId": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sectionSlug": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sequenceNumber": 51,
+  "lessonKind": "passage",
+  "title": "Exodus 21:12-21:22",
+  "description": "",
+  "videoSummary": "God establishes His law for capital punishment by giving us examples: premeditated murder, involuntary manslaughter, striking or cursing parents, kidnapping (both Jew and Gentile), quarrels, and pregnant innocent bystanders.",
+  "status": "published",
+  "publishReasons": [],
+  "startVerse": "Exodus 21:12",
+  "endVerse": "Exodus 21:22",
+  "passage": {
+    "display": "Exodus 21:12-21:22",
+    "start": {
+      "bookId": "Exodus",
+      "chapter": 21,
+      "verse": 12,
+      "raw": "Exodus21_12",
+      "bookName": "Exodus"
+    },
+    "end": {
+      "bookId": "Exodus",
+      "chapter": 21,
+      "verse": 22,
+      "raw": "21_22",
+      "bookName": "Exodus"
+    },
+    "startVerse": "Exodus 21:12",
+    "endVerse": "Exodus 21:22",
+    "spansMultipleBooks": false,
+    "esvUrl": "https://www.esv.org/Exodus+21:12-21:22/"
+  },
+  "notes": {
+    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/051-exodus21-12-21-22/notes.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/051_Exodus21_12-21_22/notes.md",
+    "available": true
+  },
+  "summary": {
+    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/051-exodus21-12-21-22/summary.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/051_Exodus21_12-21_22/051_Exodus21_12-21_22_summary.docx",
+    "sourceFormat": "docx",
+    "available": true,
+    "error": null
+  },
+  "map": null,
+  "resources": [
+    {
+      "name": "children_come_out_no_harm_translations.docx",
+      "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/051_Exodus21_12-21_22/resources/children_come_out_no_harm_translations.docx",
+      "path": "apps/courses/public/resources/03-section-exodusleviticusnumbersdeuteronomy/051-exodus21-12-21-22/children_come_out_no_harm_translations.docx",
+      "publicUrl": "/courses/resources/03-section-exodusleviticusnumbersdeuteronomy/051-exodus21-12-21-22/children_come_out_no_harm_translations.docx"
+    }
+  ],
+  "youtube": {
+    "videoId": "gffRTcfLVno",
+    "title": "Exodus 21:12-21:27",
+    "url": "https://www.youtube.com/watch?v=gffRTcfLVno&list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+    "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+    "position": 53,
+    "videoKind": "lesson",
+    "weekNumber": null,
+    "lessonSequenceNumber": 51,
+    "titleFormat": "passage",
+    "passageTitle": "Exodus 21:12-21:27",
+    "matchMethod": "special",
+    "durationText": "49:17",
+    "thumbnailUrl": "https://i.ytimg.com/vi/gffRTcfLVno/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLB5gyTbjLHLcAdxH2oVtoOZTJLymg"
+  },
+  "tags": [],
+  "topicTags": [],
+  "peopleTags": [],
+  "placeTags": [],
+  "source": {
+    "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/051_Exodus21_12-21_22",
+    "folderName": "051_Exodus21_12-21_22",
+    "notesPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/051_Exodus21_12-21_22/notes.md",
+    "summaryDocxPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/051_Exodus21_12-21_22/051_Exodus21_12-21_22_summary.docx",
+    "resourcesDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/051_Exodus21_12-21_22/resources",
+    "mapPath": null
+  }
+}

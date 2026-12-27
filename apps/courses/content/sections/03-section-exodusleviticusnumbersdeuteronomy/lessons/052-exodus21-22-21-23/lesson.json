@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-27T02:41:07.839Z",
+  "id": "052-exodus21-22-21-23",
+  "slug": "052-exodus21-22-21-23",
+  "sectionId": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sectionSlug": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sequenceNumber": 52,
+  "lessonKind": "passage",
+  "title": "Exodus 21:22-21:23",
+  "description": "",
+  "videoSummary": null,
+  "status": "published",
+  "publishReasons": [],
+  "startVerse": "Exodus 21:22",
+  "endVerse": "Exodus 21:23",
+  "passage": {
+    "display": "Exodus 21:22-21:23",
+    "start": {
+      "bookId": "Exodus",
+      "chapter": 21,
+      "verse": 22,
+      "raw": "Exodus21_22",
+      "bookName": "Exodus"
+    },
+    "end": {
+      "bookId": "Exodus",
+      "chapter": 21,
+      "verse": 23,
+      "raw": "21_23",
+      "bookName": "Exodus"
+    },
+    "startVerse": "Exodus 21:22",
+    "endVerse": "Exodus 21:23",
+    "spansMultipleBooks": false,
+    "esvUrl": "https://www.esv.org/Exodus+21:22-21:23/"
+  },
+  "notes": {
+    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/052-exodus21-22-21-23/notes.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/052_Exodus21_22-21_23/notes.md",
+    "available": true
+  },
+  "summary": {
+    "path": null,
+    "sourcePath": null,
+    "sourceFormat": null,
+    "available": false,
+    "error": null
+  },
+  "map": null,
+  "resources": [],
+  "youtube": null,
+  "tags": [],
+  "topicTags": [],
+  "peopleTags": [],
+  "placeTags": [],
+  "source": {
+    "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/052_Exodus21_22-21_23",
+    "folderName": "052_Exodus21_22-21_23",
+    "notesPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/052_Exodus21_22-21_23/notes.md",
+    "summaryDocxPath": null,
+    "resourcesDirectory": null,
+    "mapPath": null
+  }
+}

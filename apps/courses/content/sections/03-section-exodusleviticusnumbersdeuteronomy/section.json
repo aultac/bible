@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T02:20:36.314Z",
+  "generatedAt": "2026-12-27T02:41:07.839Z",
   "id": "03-section-exodusleviticusnumbersdeuteronomy",
   "slug": "03-section-exodusleviticusnumbersdeuteronomy",
   "sectionnum": 3,
@@ -21,7 +21,7 @@
     "Conquest",
     "Judges"
   ],
-  "lessonCount": 25,
+  "lessonCount": 27,
   "lessons": [
     {
       "id": "026-exodus1-1-1-16",
@@ -971,6 +971,82 @@
       "source": {
         "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/050_Exodus21_5-21_11",
         "folderName": "050_Exodus21_5-21_11"
+      }
+    },
+    {
+      "id": "051-exodus21-12-21-22",
+      "slug": "051-exodus21-12-21-22",
+      "sequenceNumber": 51,
+      "title": "Exodus 21:12-21:22",
+      "lessonKind": "passage",
+      "startVerse": "Exodus 21:12",
+      "endVerse": "Exodus 21:22",
+      "passage": {
+        "display": "Exodus 21:12-21:22",
+        "start": {
+          "bookId": "Exodus",
+          "chapter": 21,
+          "verse": 12,
+          "raw": "Exodus21_12",
+          "bookName": "Exodus"
+        },
+        "end": {
+          "bookId": "Exodus",
+          "chapter": 21,
+          "verse": 22,
+          "raw": "21_22",
+          "bookName": "Exodus"
+        },
+        "startVerse": "Exodus 21:12",
+        "endVerse": "Exodus 21:22",
+        "spansMultipleBooks": false,
+        "esvUrl": "https://www.esv.org/Exodus+21:12-21:22/"
+      },
+      "lessonPath": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/051-exodus21-12-21-22/lesson.json",
+      "notesAvailable": true,
+      "summaryAvailable": true,
+      "resourceCount": 1,
+      "source": {
+        "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/051_Exodus21_12-21_22",
+        "folderName": "051_Exodus21_12-21_22"
+      }
+    },
+    {
+      "id": "052-exodus21-22-21-23",
+      "slug": "052-exodus21-22-21-23",
+      "sequenceNumber": 52,
+      "title": "Exodus 21:22-21:23",
+      "lessonKind": "passage",
+      "startVerse": "Exodus 21:22",
+      "endVerse": "Exodus 21:23",
+      "passage": {
+        "display": "Exodus 21:22-21:23",
+        "start": {
+          "bookId": "Exodus",
+          "chapter": 21,
+          "verse": 22,
+          "raw": "Exodus21_22",
+          "bookName": "Exodus"
+        },
+        "end": {
+          "bookId": "Exodus",
+          "chapter": 21,
+          "verse": 23,
+          "raw": "21_23",
+          "bookName": "Exodus"
+        },
+        "startVerse": "Exodus 21:22",
+        "endVerse": "Exodus 21:23",
+        "spansMultipleBooks": false,
+        "esvUrl": "https://www.esv.org/Exodus+21:22-21:23/"
+      },
+      "lessonPath": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/052-exodus21-22-21-23/lesson.json",
+      "notesAvailable": true,
+      "summaryAvailable": false,
+      "resourceCount": 0,
+      "source": {
+        "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/052_Exodus21_22-21_23",
+        "folderName": "052_Exodus21_22-21_23"
       }
     }
   ],
