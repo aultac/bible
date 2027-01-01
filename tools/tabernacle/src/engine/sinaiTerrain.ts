@@ -213,6 +213,10 @@ const FRAG_COLOR_PATCH = [
   "float cliffBlend = clamp(smoothstep(0.12, 0.30, slope) + smoothstep(85.0, 210.0, elev) * 0.42, 0.0, 1.0);",
   "vec3 finalCol = mix(groundCol, talusCol, talusMask * 0.82);",
   "finalCol = mix(finalCol, cliffCol, cliffBlend);",
+  "// Soft contact shadow on the upper granite crags directly beneath the seated summit cloud",
+  "float cloudDist = length(vSinaiWorldPos.xz - vec2(1135.0, 1315.0));",
+  "float cloudShadow = (1.0 - smoothstep(95.0, 340.0, cloudDist)) * smoothstep(325.0, 445.0, elev);",
+  "finalCol *= mix(1.0, 0.72, cloudShadow);",
   "diffuseColor.rgb = finalCol;"
 ].join("\n");
 

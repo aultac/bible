@@ -90,7 +90,7 @@ function buildBoundedEnvScene(sunDirection: THREE.Vector3): { scene: THREE.Scene
       "  vec3 d = normalize(vDir);",
       "  vec3 zenith = vec3(0.06, 0.22, 0.62);",
       "  vec3 horizon = vec3(0.68, 0.78, 0.88);",
-      "  vec3 ground = vec3(0.42, 0.31, 0.20);",
+      "  vec3 ground = vec3(0.56, 0.44, 0.31);",
       "  float upMix = smoothstep(0.0, 0.48, max(d.y, 0.0));",
       "  vec3 skyCol = mix(horizon, zenith, upMix);",
       "  vec3 col = d.y >= 0.0 ? skyCol : mix(vec3(0.64, 0.54, 0.43), ground, smoothstep(0.0, -0.42, d.y));",
@@ -117,8 +117,8 @@ export function createSinaiAtmosphere(
 ): SinaiAtmosphere {
   // Low golden-morning sun (19.5 deg elevation, azimuth 152 deg):
   // clears the eastern ridge onto the er-Raha plain while raking dramatically across Ras es-Safsafeh.
-  const elevationDeg = 19.5;
-  const azimuthDeg = 152;
+  const elevationDeg = 23.5;
+  const azimuthDeg = 146;
   const phi = THREE.MathUtils.degToRad(90 - elevationDeg);
   const theta = THREE.MathUtils.degToRad(azimuthDeg);
   const sunDirection = new THREE.Vector3().setFromSphericalCoords(1, phi, theta);
@@ -143,19 +143,19 @@ export function createSinaiAtmosphere(
   const boundedEnv = buildBoundedEnvScene(sunDirection);
   const envRT = pmremGenerator.fromScene(boundedEnv.scene, 0.04);
   scene.environment = envRT.texture;
-  scene.environmentIntensity = 0.36;
+  scene.environmentIntensity = 0.40;
   boundedEnv.dispose();
   pmremGenerator.dispose();
 
   // Warm golden-morning directional sun with crisp shadows
-  const sunLight = new THREE.DirectionalLight(0xffd296, 5.8);
+  const sunLight = new THREE.DirectionalLight(0xffd7a0, 5.4);
   sunLight.position.copy(sunDirection).multiplyScalar(1800);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.width = profile.shadowMapSize;
   sunLight.shadow.mapSize.height = profile.shadowMapSize;
   sunLight.shadow.camera.near = 100;
   sunLight.shadow.camera.far = 4800;
-  const shadowExtent = 780;
+  const shadowExtent = 1250;
   sunLight.shadow.camera.left = -shadowExtent;
   sunLight.shadow.camera.right = shadowExtent;
   sunLight.shadow.camera.top = shadowExtent;
@@ -165,7 +165,7 @@ export function createSinaiAtmosphere(
   scene.add(sunLight);
 
   // Crisp cool-azure sky + warm sand bounce hemisphere fill (keeps shadows rich cool slate-blue)
-  const hemiLight = new THREE.HemisphereLight(0x5596e8, 0xa37b50, 0.34);
+  const hemiLight = new THREE.HemisphereLight(0x88b4e2, 0xc99f72, 0.48);
   scene.add(hemiLight);
 
   // Very light dry-air distance haze only for non-terrain meshes (boulders/shrubs)

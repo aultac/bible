@@ -6,6 +6,25 @@ import {
 } from "./cameraPath.ts";
 import type { CameraMode, CameraPose, CameraShot, Vec3 } from "./types.ts";
 
+/**
+ * Single setting constant controlling look-drag direction across mouse & 1-finger touch.
+ * true  = "Grab World" (Aaron's preferred direction, inverted on both axes from 001)
+ * false = "Turn Head"  (original 001 direction)
+ */
+export const DEFAULT_INVERT_LOOK_DRAG = true;
+const INVERT_LOOK_STORAGE_KEY = "tabernacle:invertLookDrag";
+
+function loadPersistedInvertLookDrag(): boolean {
+  try {
+    const raw = window.localStorage.getItem(INVERT_LOOK_STORAGE_KEY);
+    if (raw === "true") return true;
+    if (raw === "false") return false;
+  } catch {
+    // Ignore storage unavailability (private mode / headless)
+  }
+  return DEFAULT_INVERT_LOOK_DRAG;
+}
+
 export interface CameraController {
   readonly getMode: () => CameraMode;
   readonly setMode: (mode: CameraMode) => void;
@@ -16,10 +35,14 @@ export interface CameraController {
   readonly setChooserDrift: (enabled: boolean) => void;
   readonly update: (dtSec: number, elapsedSec: number) => void;
   readonly subscribeMode: (listener: (mode: CameraMode) => void) => () => void;
+  readonly getInvertLookDrag: () => boolean;
+  readonly setInvertLookDrag: (inverted: boolean) => void;
+  readonly toggleInvertLookDrag: () => boolean;
+  readonly subscribeInvertLookDrag: (listener: (inverted: boolean) => void) => () => void;
   readonly dispose: () => void;
 }
 
-const MIN_GROUND_CLEARANCE = 1.65;
+const MIN_GROUND_CLEARANCE = 0.35;
 const MAX_PITCH = THREE.MathUtils.degToRad(78);
 const MIN_PITCH = THREE.MathUtils.degToRad(-72);
 
@@ -60,6 +83,14 @@ export function createCameraController(
   let lastTouchMidY = 0;
 
   const modeListeners = new Set<(m: CameraMode) => void>();
+  let invertLookDrag = loadPersistedInvertLookDrag();
+  const invertListeners = new Set<(inverted: boolean) => void>();
+  function setInvertLookDrag(inverted: boolean): void {
+    if (invertLookDrag === inverted) return;
+    invertLookDrag = inverted;
+    try { window.localStorage.setItem(INVERT_LOOK_STORAGE_KEY, String(inverted)); } catch {}
+    for (const fn of invertListeners) fn(invertLookDrag);
+  }
 
   function syncAnglesFromCamera(): void {
     camera.getWorldDirection(lookDir);
@@ -172,8 +203,9 @@ export function createCameraController(
     lastPointerY = e.clientY;
 
     const sensitivity = 0.0034;
-    yaw -= dx * sensitivity;
-    pitch -= dy * sensitivity;
+    const dragSign = invertLookDrag ? -1 : 1;
+    yaw -= dx * sensitivity * dragSign;
+    pitch -= dy * sensitivity * dragSign;
     applyYawPitch();
   }
 
@@ -223,8 +255,9 @@ export function createCameraController(
       const dy = t.clientY - lastPointerY;
       lastPointerX = t.clientX;
       lastPointerY = t.clientY;
-      yaw -= dx * 0.0042;
-      pitch -= dy * 0.0042;
+      const dragSign = invertLookDrag ? -1 : 1;
+      yaw -= dx * 0.0042 * dragSign;
+      pitch -= dy * 0.0042 * dragSign;
       applyYawPitch();
     } else if (e.touches.length === 2 && touchMode === "pinch-pan") {
       e.preventDefault();
@@ -276,6 +309,17 @@ export function createCameraController(
 
   return {
     getMode: () => mode,
+    getInvertLookDrag: () => invertLookDrag,
+    setInvertLookDrag,
+    toggleInvertLookDrag: () => {
+      setInvertLookDrag(!invertLookDrag);
+      return invertLookDrag;
+    },
+    subscribeInvertLookDrag: (listener: (inverted: boolean) => void) => {
+      invertListeners.add(listener);
+      listener(invertLookDrag);
+      return () => { invertListeners.delete(listener); };
+    },
     setMode,
     getPose: getCurrentPose,
 

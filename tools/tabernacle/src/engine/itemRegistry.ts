@@ -1,57 +1,77 @@
-import type { ProjectItem } from "./types.ts";
+import type { ItemDefinition } from "./types.ts";
 
 export interface ItemRegistryState {
-  readonly items: readonly ProjectItem[];
-  readonly activeIndex: number;
-  readonly visibleItemIds: ReadonlySet<string>;
-  readonly selectedItemId: string | null;
+  readonly items: readonly ItemDefinition[];
+  /** Number of items currently revealed from the start of the ordered list (0..items.length) */
+  readonly revealedCount: number;
+  readonly revealedIds: ReadonlySet<string>;
+  readonly activeItemId: string | null;
+  readonly expandedItemId: string | null;
   readonly hoveredItemId: string | null;
-  readonly highlightAllTagged: boolean;
+  readonly highlightAll: boolean;
 }
 
 export type ItemRegistryListener = (state: ItemRegistryState) => void;
 
 export interface ItemRegistry {
   readonly getState: () => ItemRegistryState;
-  readonly stepNext: () => ProjectItem | null;
-  readonly stepPrev: () => ProjectItem | null;
-  readonly selectItem: (itemId: string | null) => ProjectItem | null;
+  readonly setItems: (items: readonly ItemDefinition[]) => void;
+  /** Reveal the next unrevealed item (Down arrow). Returns the newly revealed item or null if at end. */
+  readonly stepNext: () => ItemDefinition | null;
+  /** Hide the most recently revealed item (Up arrow). Returns the hidden item or null if at 0. */
+  readonly stepPrev: () => ItemDefinition | null;
+  /** Select & optionally reveal up to a specific item (e.g., clicking a row or 3D mesh). */
+  readonly selectItem: (itemId: string | null, options?: { expand?: boolean; ensureRevealed?: boolean }) => ItemDefinition | null;
+  /** Toggle expanded scripture/meter drawer on an item without changing reveal stack. */
+  readonly toggleExpand: (itemId: string) => void;
+  /** Reveal all items up through a target item ID (useful for jumping directly to the Ark). */
+  readonly revealThrough: (itemId: string) => readonly ItemDefinition[];
   readonly setHoveredItem: (itemId: string | null) => void;
-  readonly toggleHighlightAll: () => boolean;
   readonly setHighlightAll: (enabled: boolean) => void;
-  readonly resetToEmptyPlain: () => void;
-  readonly resolveMeshTagToItem: (meshTag: string) => ProjectItem | null;
+  readonly toggleHighlightAll: () => boolean;
+  readonly registerMeshTag: (itemId: string, meshTag: string) => void;
+  readonly resolveItemByMeshTag: (meshTag: string) => string | null;
   readonly subscribe: (listener: ItemRegistryListener) => () => void;
 }
 
-export function createItemRegistry(items: readonly ProjectItem[]): ItemRegistry {
-  const ordered = [...items].sort((a, b) => a.order - b.order);
-  const tagLookup = new Map<string, ProjectItem>();
-  for (const item of ordered) {
-    for (const tag of item.componentMeshTags) {
-      tagLookup.set(tag, item);
+export function createItemRegistry(initialItems: readonly ItemDefinition[] = []): ItemRegistry {
+  let items: ItemDefinition[] = [...initialItems].sort((a, b) => a.order - b.order);
+  let revealedCount = 0;
+  let activeItemId: string | null = null;
+  let expandedItemId: string | null = null;
+  let hoveredItemId: string | null = null;
+  let highlightAll = false;
+  const tagLookup = new Map<string, string>();
+  const listeners = new Set<ItemRegistryListener>();
+
+  function rebuildTagLookup(): void {
+    tagLookup.clear();
+    for (const item of items) {
+      if (item.meshTags) {
+        for (const tag of item.meshTags) {
+          tagLookup.set(tag, item.id);
+        }
+      }
+      tagLookup.set(item.id, item.id);
     }
   }
 
-  let activeIndex = -1;
-  let selectedItemId: string | null = null;
-  let hoveredItemId: string | null = null;
-  let highlightAllTagged = false;
-
-  const listeners = new Set<ItemRegistryListener>();
+  rebuildTagLookup();
 
   function buildState(): ItemRegistryState {
-    const visible = new Set<string>();
-    for (let i = 0; i <= activeIndex && i < ordered.length; i++) {
-      visible.add(ordered[i]!.id);
+    const revealedIds = new Set<string>();
+    for (let i = 0; i < revealedCount; i++) {
+      const it = items[i];
+      if (it) revealedIds.add(it.id);
     }
     return {
-      items: ordered,
-      activeIndex,
-      visibleItemIds: visible,
-      selectedItemId,
+      items,
+      revealedCount,
+      revealedIds,
+      activeItemId,
+      expandedItemId,
       hoveredItemId,
-      highlightAllTagged
+      highlightAll
     };
   }
 
@@ -65,38 +85,80 @@ export function createItemRegistry(items: readonly ProjectItem[]): ItemRegistry 
   return {
     getState: buildState,
 
-    stepNext(): ProjectItem | null {
-      if (activeIndex >= ordered.length - 1) return ordered[activeIndex] ?? null;
-      activeIndex += 1;
-      const item = ordered[activeIndex] ?? null;
-      selectedItemId = item?.id ?? null;
+    setItems(nextItems: readonly ItemDefinition[]): void {
+      items = [...nextItems].sort((a, b) => a.order - b.order);
+      revealedCount = 0;
+      activeItemId = null;
+      expandedItemId = null;
+      hoveredItemId = null;
+      rebuildTagLookup();
       emit();
-      return item;
     },
 
-    stepPrev(): ProjectItem | null {
-      if (activeIndex < 0) return null;
-      activeIndex -= 1;
-      const item = activeIndex >= 0 ? (ordered[activeIndex] ?? null) : null;
-      selectedItemId = item?.id ?? null;
+    stepNext(): ItemDefinition | null {
+      if (revealedCount >= items.length) return null;
+      const next = items[revealedCount]!;
+      revealedCount += 1;
+      activeItemId = next.id;
       emit();
-      return item;
+      return next;
     },
 
-    selectItem(itemId: string | null): ProjectItem | null {
+    stepPrev(): ItemDefinition | null {
+      if (revealedCount <= 0) return null;
+      const hidden = items[revealedCount - 1]!;
+      revealedCount -= 1;
+      activeItemId = revealedCount > 0 ? items[revealedCount - 1]!.id : null;
+      if (expandedItemId === hidden.id) {
+        expandedItemId = activeItemId;
+      }
+      emit();
+      return hidden;
+    },
+
+    selectItem(
+      itemId: string | null,
+      options?: { expand?: boolean; ensureRevealed?: boolean }
+    ): ItemDefinition | null {
       if (itemId === null) {
-        selectedItemId = null;
+        activeItemId = null;
         emit();
         return null;
       }
-      const idx = ordered.findIndex((it) => it.id === itemId);
-      if (idx === -1) return null;
-      if (idx > activeIndex) {
-        activeIndex = idx;
+      const idx = items.findIndex((i) => i.id === itemId);
+      if (idx < 0) return null;
+      const found = items[idx]!;
+      if (options?.ensureRevealed && idx + 1 > revealedCount) {
+        revealedCount = idx + 1;
       }
-      selectedItemId = ordered[idx]!.id;
+      activeItemId = found.id;
+      if (options?.expand) {
+        expandedItemId = found.id;
+      }
       emit();
-      return ordered[idx]!;
+      return found;
+    },
+
+    toggleExpand(itemId: string): void {
+      expandedItemId = expandedItemId === itemId ? null : itemId;
+      activeItemId = itemId;
+      emit();
+    },
+
+    revealThrough(itemId: string): readonly ItemDefinition[] {
+      const idx = items.findIndex((i) => i.id === itemId);
+      if (idx < 0) return [];
+      const prev = revealedCount;
+      const newlyRevealed: ItemDefinition[] = [];
+      if (idx + 1 > revealedCount) {
+        for (let i = prev; i <= idx; i++) {
+          newlyRevealed.push(items[i]!);
+        }
+        revealedCount = idx + 1;
+      }
+      activeItemId = items[idx]!.id;
+      emit();
+      return newlyRevealed;
     },
 
     setHoveredItem(itemId: string | null): void {
@@ -105,25 +167,23 @@ export function createItemRegistry(items: readonly ProjectItem[]): ItemRegistry 
       emit();
     },
 
-    toggleHighlightAll(): boolean {
-      highlightAllTagged = !highlightAllTagged;
-      emit();
-      return highlightAllTagged;
-    },
-
     setHighlightAll(enabled: boolean): void {
-      if (highlightAllTagged === enabled) return;
-      highlightAllTagged = enabled;
+      if (highlightAll === enabled) return;
+      highlightAll = enabled;
       emit();
     },
 
-    resetToEmptyPlain(): void {
-      activeIndex = -1;
-      selectedItemId = null;
+    toggleHighlightAll(): boolean {
+      highlightAll = !highlightAll;
       emit();
+      return highlightAll;
     },
 
-    resolveMeshTagToItem(meshTag: string): ProjectItem | null {
+    registerMeshTag(itemId: string, meshTag: string): void {
+      tagLookup.set(meshTag, itemId);
+    },
+
+    resolveItemByMeshTag(meshTag: string): string | null {
       return tagLookup.get(meshTag) ?? null;
     },
 

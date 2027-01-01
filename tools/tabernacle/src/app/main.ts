@@ -1,27 +1,45 @@
 import "./styles.css";
-import { bindTeachingHotkeys } from "../engine/input.ts";
 import { createEngine } from "../engine/renderer.ts";
 import type { CameraPose, ProjectDefinition } from "../engine/types.ts";
-import { futureProjectPlaceholders, tabernacleProject } from "../projects/tabernacle/project.ts";
+import type { CubitStandard } from "../projects/tabernacle/cubitConfig.ts";
+import { tabernacleProject } from "../projects/tabernacle/project.ts";
 import { createAboutModal } from "./aboutModal.ts";
 import { createProjectChooser } from "./chooser.ts";
 import { createSceneHud } from "./hud.ts";
-
-interface DebugBridge {
-  readonly openScene: () => void;
-  readonly openChooser: () => void;
-  readonly openAbout: () => void;
-  readonly closeAbout: () => void;
-  readonly jumpToPose: (pose: CameraPose) => void;
-  readonly jumpToPreset: (presetId: string) => void;
-  readonly toggleSummitGlow: () => boolean;
-}
+import { bindTeachingHotkeys } from "../engine/input.ts";
 
 declare global {
   interface Window {
-    __tabernacleDebug?: DebugBridge;
+    __tabernacleDebug?: {
+      openScene: () => void;
+      openChooser: () => void;
+      openAbout: () => void;
+      closeAbout: () => void;
+      openMeterLegend: () => void;
+      jumpToPose: (pose: CameraPose) => void;
+      jumpToPreset: (presetId: string) => void;
+      toggleSummitGlow: () => boolean;
+      stepNext: () => void;
+      stepPrev: () => void;
+      revealThrough: (itemId: string) => void;
+      expandItem: (itemId: string) => void;
+      toggleHighlight: () => boolean;
+      setCubitStandard: (standard: CubitStandard) => void;
+    };
   }
 }
+
+const plannedTempleProject: ProjectDefinition = {
+  id: "solomons-temple",
+  title: "Solomon’s Temple (1 Kings 6–7)",
+  subtitle: "Mount Moriah, Jerusalem",
+  scriptureScope: "1 Kings 6–7 (Planned)",
+  description:
+    "The core engine—camera paths, scripture item list, sacred-fire reveals, and interactive inspection—is designed to host future biblical visualizations.",
+  status: "planned",
+  scenes: [],
+  items: []
+};
 
 async function bootstrap(): Promise<void> {
   const viewportRoot = document.getElementById("viewport-root");
@@ -32,7 +50,7 @@ async function bootstrap(): Promise<void> {
 
   const allProjects: readonly ProjectDefinition[] = [
     tabernacleProject,
-    ...futureProjectPlaceholders
+    plannedTempleProject
   ];
 
   const engine = await createEngine(viewportRoot, tabernacleProject);
@@ -100,6 +118,7 @@ async function bootstrap(): Promise<void> {
     },
     openAbout: () => aboutModal.open(),
     closeAbout: () => aboutModal.close(),
+    openMeterLegend: () => hud.openMeterLegend(),
     jumpToPose: (pose: CameraPose) => engine.jumpToPose(pose),
     jumpToPreset: (presetId: string) => {
       const preset = tabernacleProject.scenes[0]?.presets.find((p) => p.id === presetId);
@@ -107,7 +126,13 @@ async function bootstrap(): Promise<void> {
         engine.jumpToPose(preset.cameraPose);
       }
     },
-    toggleSummitGlow: () => engine.toggleSummitGlow()
+    toggleSummitGlow: () => engine.toggleSummitGlow(),
+    stepNext: () => engine.stepNextItem(),
+    stepPrev: () => engine.stepPrevItem(),
+    revealThrough: (itemId: string) => engine.revealThroughItem(itemId),
+    expandItem: (itemId: string) => engine.itemRegistry.selectItem(itemId, { expand: true }),
+    toggleHighlight: () => engine.itemRegistry.toggleHighlightAll(),
+    setCubitStandard: (standard: CubitStandard) => engine.setCubitStandard(standard)
   };
 }
 

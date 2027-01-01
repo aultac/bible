@@ -105,10 +105,10 @@ const CLOUD_FRAG = [
   "  float lightTerm = clamp(ndl * 0.78 + heightLight * 0.34 - 0.08, 0.0, 1.0);",
   "",
   "  // Crisp internal shading: brooding cool blue-slate base -> warm sunlit cream -> bright silver-gold rim",
-  "  vec3 deepBase   = vec3(0.16, 0.23, 0.35);",
-  "  vec3 shadowMid  = vec3(0.45, 0.53, 0.65);",
-  "  vec3 sunlitBody = vec3(0.95, 0.91, 0.85);",
-  "  vec3 silverRim  = vec3(1.22, 1.14, 0.98);",
+  "  vec3 deepBase   = vec3(0.24, 0.30, 0.42);",
+  "  vec3 shadowMid  = vec3(0.48, 0.55, 0.66);",
+  "  vec3 sunlitBody = vec3(0.91, 0.86, 0.78);",
+  "  vec3 silverRim  = vec3(1.14, 1.04, 0.88);",
   "",
   "  vec3 col = mix(deepBase, shadowMid, smoothstep(0.05, 0.48, lightTerm));",
   "  col = mix(col, sunlitBody, smoothstep(0.42, 0.82, lightTerm));",
@@ -174,32 +174,33 @@ export function createSummitCloud(
     let layer = 0.5;
 
     if (tier === 0) {
-      // Summit-hugging collar wrapping the granite shoulders
-      const r = 90 + rand() * 250;
-      spreadX = Math.cos(angle) * r;
-      spreadZ = Math.sin(angle) * r * 0.82;
-      yOffset = -58 + rand() * 48;
-      sx = 155 + rand() * 140;
-      sy = 85 + rand() * 65;
-      layer = 0.15 + rand() * 0.35;
+      // Lower summit-wrapping collar & lee-side wisps trailing down the right/back crags
+      const isLeeWisp = i < 16;
+      const r = isLeeWisp ? 160 + rand() * 260 : 75 + rand() * 220;
+      spreadX = isLeeWisp ? 110 + rand() * 280 : Math.cos(angle) * r;
+      spreadZ = isLeeWisp ? 60 + rand() * 210 : Math.sin(angle) * r * 0.80;
+      yOffset = isLeeWisp ? -95 + rand() * 55 : -68 + rand() * 52;
+      sx = isLeeWisp ? 180 + rand() * 150 : 165 + rand() * 135;
+      sy = isLeeWisp ? 62 + rand() * 48 : 82 + rand() * 60;
+      layer = isLeeWisp ? 0.12 + rand() * 0.22 : 0.18 + rand() * 0.32;
     } else if (tier === 1) {
-      // Main dense cumulus cap sitting on the crest
-      const r = rand() * 195;
-      spreadX = Math.cos(angle) * r + 15;
-      spreadZ = Math.sin(angle) * r * 0.78 + 20;
-      yOffset = -12 + rand() * 65;
-      sx = 145 + rand() * 130;
-      sy = 110 + rand() * 90;
-      layer = 0.45 + rand() * 0.35;
+      // Main dense cumulus deck resting squarely on and partially occluding the upper crags
+      const r = rand() * 205;
+      spreadX = Math.cos(angle) * r + 20;
+      spreadZ = Math.sin(angle) * r * 0.78 + 15;
+      yOffset = -28 + rand() * 58;
+      sx = 155 + rand() * 135;
+      sy = 96 + rand() * 78;
+      layer = 0.42 + rand() * 0.34;
     } else {
-      // Bright sculpted cumulus towers rising above the summit
-      const r = rand() * 130;
-      spreadX = Math.cos(angle) * r + 25;
-      spreadZ = Math.sin(angle) * r * 0.75 + 25;
-      yOffset = 38 + rand() * 88;
-      sx = 120 + rand() * 115;
-      sy = 115 + rand() * 95;
-      layer = 0.72 + rand() * 0.28;
+      // Sculpted cumulus crown rising directly from the seated deck
+      const r = rand() * 135;
+      spreadX = Math.cos(angle) * r + 18;
+      spreadZ = Math.sin(angle) * r * 0.74 + 18;
+      yOffset = 18 + rand() * 72;
+      sx = 125 + rand() * 110;
+      sy = 98 + rand() * 82;
+      layer = 0.68 + rand() * 0.30;
     }
 
     dummy.position.set(center[0] + spreadX, center[1] + yOffset, center[2] + spreadZ);
