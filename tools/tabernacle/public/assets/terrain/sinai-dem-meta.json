@@ -1,0 +1,35 @@
+{
+  "source": "Copernicus DEM GLO-30 (ESA / Airbus, N28_00_E033_00)",
+  "license": "Copernicus DEM Public License (free, open, attribution required)",
+  "size": 512,
+  "worldWidthMeters": 6629.3,
+  "worldDepthMeters": 6649.8,
+  "minElevationMeters": 1431.0,
+  "maxElevationMeters": 2317.0,
+  "landmarks": {
+    "erRahaPlain": [
+      -831.4,
+      128.6,
+      -1219.1,
+      1559.6
+    ],
+    "rasEsSafsafeh": [
+      293.4,
+      559.0,
+      77.6,
+      1990.0
+    ],
+    "jebelMusa": [
+      1467.2,
+      781.9,
+      1906.3,
+      2212.9
+    ],
+    "stCatherine": [
+      1565.0,
+      141.7,
+      66.5,
+      1572.7
+    ]
+  }
+}
