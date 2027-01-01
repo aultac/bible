@@ -52,7 +52,7 @@ export async function createEngine(
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.AgXToneMapping;
-  renderer.toneMappingExposure = 0.88;
+  renderer.toneMappingExposure = 1.04;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   container.appendChild(renderer.domElement);
 
@@ -71,7 +71,7 @@ export async function createEngine(
   scene.add(sinai.group);
 
   // Volumetric-looking cloud resting on the summit of Ras es-Safsafeh / Jebel Musa (Exod 24:15–18)
-  const summitCloud = createSummitCloud([1155, 435, 1340], atmosphere.sunDirection);
+  const summitCloud = createSummitCloud([1135, 472, 1310], atmosphere.sunDirection);
   scene.add(summitCloud.group);
 
   const postProcessing = createPostProcessing(renderer, scene, camera, width, height, quality);
