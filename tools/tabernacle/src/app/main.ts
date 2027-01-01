@@ -132,7 +132,10 @@ async function bootstrap(): Promise<void> {
     revealThrough: (itemId: string) => engine.revealThroughItem(itemId),
     expandItem: (itemId: string) => engine.itemRegistry.selectItem(itemId, { expand: true }),
     toggleHighlight: () => engine.itemRegistry.toggleHighlightAll(),
-    setCubitStandard: (standard: CubitStandard) => engine.setCubitStandard(standard)
+    setCubitStandard: (standard: CubitStandard) => {
+      engine.setCubitStandard(standard);
+      hud.syncCubitLabel();
+    }
   };
 }
 
