@@ -87,9 +87,10 @@ const CLOUD_FRAG = [
   "  // Crisp cumulus silhouette — defined puffy edges instead of blurry smoke",
   "  float edgeSoft = mix(0.24, 0.14, vLayer);",
   "  float alpha = smoothstep(0.02, 0.02 + edgeSoft, d);",
-  "  // Soft fade near quad boundary to guarantee zero hard box clipping",
-  "  float quadFade = smoothstep(1.0, 0.72, max(abs(p.x), abs(p.y)));",
-  "  alpha *= quadFade * mix(0.72, 0.94, vLayer);",
+  "  // Soft fade near quad boundary + softer wispy condensation base so cloud never reads as painted snow",
+  "  float quadFade = smoothstep(1.0, 0.62, max(abs(p.x), abs(p.y)));",
+  "  float baseSoft = smoothstep(-0.98, -0.35, p.y);",
+  "  alpha *= quadFade * mix(0.55 + 0.45 * baseSoft, 1.0, vLayer) * mix(0.46, 0.88, vLayer);",
   "  if (alpha < 0.02) discard;",
   "",
   "  // Finite-difference cumulus surface normal for crisp 3D lobe shading",
@@ -105,10 +106,10 @@ const CLOUD_FRAG = [
   "  float lightTerm = clamp(ndl * 0.78 + heightLight * 0.34 - 0.08, 0.0, 1.0);",
   "",
   "  // Crisp internal shading: brooding cool blue-slate base -> warm sunlit cream -> bright silver-gold rim",
-  "  vec3 deepBase   = vec3(0.16, 0.23, 0.35);",
-  "  vec3 shadowMid  = vec3(0.45, 0.53, 0.65);",
-  "  vec3 sunlitBody = vec3(0.95, 0.91, 0.85);",
-  "  vec3 silverRim  = vec3(1.22, 1.14, 0.98);",
+  "  vec3 deepBase   = vec3(0.24, 0.30, 0.42);",
+  "  vec3 shadowMid  = vec3(0.48, 0.55, 0.66);",
+  "  vec3 sunlitBody = vec3(0.91, 0.86, 0.78);",
+  "  vec3 silverRim  = vec3(1.14, 1.04, 0.88);",
   "",
   "  vec3 col = mix(deepBase, shadowMid, smoothstep(0.05, 0.48, lightTerm));",
   "  col = mix(col, sunlitBody, smoothstep(0.42, 0.82, lightTerm));",
@@ -174,32 +175,33 @@ export function createSummitCloud(
     let layer = 0.5;
 
     if (tier === 0) {
-      // Summit-hugging collar wrapping the granite shoulders
-      const r = 90 + rand() * 250;
-      spreadX = Math.cos(angle) * r;
-      spreadZ = Math.sin(angle) * r * 0.82;
-      yOffset = -58 + rand() * 48;
-      sx = 155 + rand() * 140;
-      sy = 85 + rand() * 65;
-      layer = 0.15 + rand() * 0.35;
+      // Soft wispy base & lee-side mist seated cleanly at the summit saddle (offset clear of front cliff)
+      const isLeeWisp = i < 18;
+      const r = isLeeWisp ? 165 + rand() * 240 : 95 + rand() * 185;
+      spreadX = isLeeWisp ? 130 + rand() * 250 : Math.cos(angle) * r - 35;
+      spreadZ = isLeeWisp ? 85 + rand() * 200 : Math.sin(angle) * r * 0.78 - 35;
+      yOffset = isLeeWisp ? 15 + rand() * 55 : 22 + rand() * 48;
+      sx = isLeeWisp ? 210 + rand() * 155 : 185 + rand() * 135;
+      sy = isLeeWisp ? 68 + rand() * 48 : 80 + rand() * 55;
+      layer = isLeeWisp ? 0.08 + rand() * 0.16 : 0.14 + rand() * 0.24;
     } else if (tier === 1) {
-      // Main dense cumulus cap sitting on the crest
+      // Main billowing cumulus deck seated directly on the summit crest
       const r = rand() * 195;
-      spreadX = Math.cos(angle) * r + 15;
-      spreadZ = Math.sin(angle) * r * 0.78 + 20;
-      yOffset = -12 + rand() * 65;
-      sx = 145 + rand() * 130;
-      sy = 110 + rand() * 90;
-      layer = 0.45 + rand() * 0.35;
+      spreadX = Math.cos(angle) * r + 10;
+      spreadZ = Math.sin(angle) * r * 0.76 + 10;
+      yOffset = 58 + rand() * 68;
+      sx = 175 + rand() * 140;
+      sy = 112 + rand() * 82;
+      layer = 0.44 + rand() * 0.34;
     } else {
-      // Bright sculpted cumulus towers rising above the summit
-      const r = rand() * 130;
-      spreadX = Math.cos(angle) * r + 25;
-      spreadZ = Math.sin(angle) * r * 0.75 + 25;
-      yOffset = 38 + rand() * 88;
-      sx = 120 + rand() * 115;
-      sy = 115 + rand() * 95;
-      layer = 0.72 + rand() * 0.28;
+      // Towering sculpted cumulus turrets crowning the peak
+      const r = rand() * 125;
+      spreadX = Math.cos(angle) * r + 12;
+      spreadZ = Math.sin(angle) * r * 0.72 + 12;
+      yOffset = 115 + rand() * 88;
+      sx = 140 + rand() * 115;
+      sy = 115 + rand() * 88;
+      layer = 0.70 + rand() * 0.30;
     }
 
     dummy.position.set(center[0] + spreadX, center[1] + yOffset, center[2] + spreadZ);

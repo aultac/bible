@@ -201,11 +201,11 @@ const FRAG_COLOR_PATCH = [
   "vec3 pinkGranite     = vec3(0.52, 0.25, 0.15);",
   "vec3 redBrownGranite = vec3(0.39, 0.16, 0.095);",
   "vec3 greyGranite     = vec3(0.27, 0.24, 0.22);",
-  "vec3 darkDike        = vec3(0.042, 0.036, 0.035);",
+  "vec3 darkDike        = vec3(0.115, 0.086, 0.078);",
   "vec3 graniteTint = mix(greyGranite, pinkGranite, smoothstep(0.20, 0.74, macroVar * 0.62 + midVar * 0.38));",
   "graniteTint = mix(graniteTint, redBrownGranite, smoothstep(0.44, 0.80, midVar) * 0.62);",
-  "graniteTint = mix(graniteTint, darkDike, dikeMask * 0.84);",
-  "vec3 cliffCol = graniteTint * (0.36 + 1.28 * cliffTex) * mix(0.42, 1.12, cliffAo);",
+  "graniteTint = mix(graniteTint, darkDike, dikeMask * 0.56);",
+  "vec3 cliffCol = graniteTint * (0.44 + 1.16 * cliffTex) * mix(0.56, 1.12, cliffAo);",
   "",
   "// Talus / scree apron transition between alluvial plain and abrupt vertical granite face",
   "vec3 talusCol = mix(plainGravelA * 0.76, graniteTint * 0.78, 0.58) * (0.52 + 0.92 * mix(sandTex, cliffTex, 0.62));",
@@ -213,6 +213,10 @@ const FRAG_COLOR_PATCH = [
   "float cliffBlend = clamp(smoothstep(0.12, 0.30, slope) + smoothstep(85.0, 210.0, elev) * 0.42, 0.0, 1.0);",
   "vec3 finalCol = mix(groundCol, talusCol, talusMask * 0.82);",
   "finalCol = mix(finalCol, cliffCol, cliffBlend);",
+  "// Soft contact shadow on the upper granite crags directly beneath the seated summit cloud",
+  "float cloudDist = length(vSinaiWorldPos.xz - vec2(1135.0, 1315.0));",
+  "float cloudShadow = (1.0 - smoothstep(95.0, 340.0, cloudDist)) * smoothstep(325.0, 445.0, elev);",
+  "finalCol *= mix(1.0, 0.72, cloudShadow);",
   "diffuseColor.rgb = finalCol;"
 ].join("\n");
 
