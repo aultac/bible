@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-01-01T14:33:24.743Z",
+  "id": "053-exodus21-32-23",
+  "slug": "053-exodus21-32-23",
+  "sectionId": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sectionSlug": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sequenceNumber": 53,
+  "lessonKind": "passage",
+  "title": "Exodus 21:32-23",
+  "description": "",
+  "videoSummary": null,
+  "status": "NOPUBLISH",
+  "publishReasons": [
+    {
+      "type": "notes-content",
+      "path": "notes.md"
+    }
+  ],
+  "startVerse": "Exodus 21:32",
+  "endVerse": "Exodus 23",
+  "passage": {
+    "display": "Exodus 21:32-23",
+    "start": {
+      "bookId": "Exodus",
+      "chapter": 21,
+      "verse": 32,
+      "raw": "Exodus21_32",
+      "bookName": "Exodus"
+    },
+    "end": {
+      "bookId": "Exodus",
+      "chapter": 23,
+      "verse": null,
+      "raw": "23",
+      "bookName": "Exodus"
+    },
+    "startVerse": "Exodus 21:32",
+    "endVerse": "Exodus 23",
+    "spansMultipleBooks": false,
+    "esvUrl": "https://www.esv.org/Exodus+21:32-23/"
+  },
+  "notes": {
+    "path": "apps/courses/content/unpublished/03-section-exodusleviticusnumbersdeuteronomy/lessons/053-exodus21-32-23/notes.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/053_Exodus21_32-23/notes.md",
+    "available": true
+  },
+  "summary": {
+    "path": null,
+    "sourcePath": null,
+    "sourceFormat": null,
+    "available": false,
+    "error": null
+  },
+  "map": null,
+  "resources": [],
+  "youtube": null,
+  "tags": [],
+  "topicTags": [],
+  "peopleTags": [],
+  "placeTags": [],
+  "source": {
+    "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/053_Exodus21_32-23",
+    "folderName": "053_Exodus21_32-23",
+    "notesPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/053_Exodus21_32-23/notes.md",
+    "summaryDocxPath": null,
+    "resourcesDirectory": null,
+    "mapPath": null
+  }
+}

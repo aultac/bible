@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-01-01T14:33:24.743Z",
+  "id": "052-exodus21-23-21-31",
+  "slug": "052-exodus21-23-21-31",
+  "sectionId": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sectionSlug": "03-section-exodusleviticusnumbersdeuteronomy",
+  "sequenceNumber": 52,
+  "lessonKind": "passage",
+  "title": "Exodus 21:23-21:31",
+  "description": "",
+  "videoSummary": null,
+  "status": "published",
+  "publishReasons": [],
+  "startVerse": "Exodus 21:23",
+  "endVerse": "Exodus 21:31",
+  "passage": {
+    "display": "Exodus 21:23-21:31",
+    "start": {
+      "bookId": "Exodus",
+      "chapter": 21,
+      "verse": 23,
+      "raw": "Exodus21_23",
+      "bookName": "Exodus"
+    },
+    "end": {
+      "bookId": "Exodus",
+      "chapter": 21,
+      "verse": 31,
+      "raw": "21_31",
+      "bookName": "Exodus"
+    },
+    "startVerse": "Exodus 21:23",
+    "endVerse": "Exodus 21:31",
+    "spansMultipleBooks": false,
+    "esvUrl": "https://www.esv.org/Exodus+21:23-21:31/"
+  },
+  "notes": {
+    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/052-exodus21-23-21-31/notes.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/052_Exodus21_23-21_31/notes.md",
+    "available": true
+  },
+  "summary": {
+    "path": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/052-exodus21-23-21-31/summary.md",
+    "sourcePath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/052_Exodus21_23-21_31/052_Exodus21_23-21_31_summary.docx",
+    "sourceFormat": "docx",
+    "available": true,
+    "error": null
+  },
+  "map": null,
+  "resources": [],
+  "youtube": {
+    "videoId": "1AOIKl9cUOI",
+    "title": "Exodus 21:23-21:31",
+    "url": "https://www.youtube.com/watch?v=1AOIKl9cUOI&list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+    "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
+    "position": 54,
+    "videoKind": "lesson",
+    "weekNumber": null,
+    "lessonSequenceNumber": 52,
+    "titleFormat": "passage",
+    "passageTitle": "Exodus 21:23-21:31",
+    "matchMethod": "passage-title",
+    "durationText": "50:34",
+    "thumbnailUrl": "https://i.ytimg.com/vi/1AOIKl9cUOI/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCLMPr3Ng82keYzpNKK6fm-pEinTQ"
+  },
+  "tags": [],
+  "topicTags": [],
+  "peopleTags": [],
+  "placeTags": [],
+  "source": {
+    "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/052_Exodus21_23-21_31",
+    "folderName": "052_Exodus21_23-21_31",
+    "notesPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/052_Exodus21_23-21_31/notes.md",
+    "summaryDocxPath": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/052_Exodus21_23-21_31/052_Exodus21_23-21_31_summary.docx",
+    "resourcesDirectory": null,
+    "mapPath": null
+  }
+}

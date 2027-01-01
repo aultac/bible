@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-27T02:41:07.839Z",
+  "generatedAt": "2027-01-01T14:33:24.743Z",
   "id": "03-section-exodusleviticusnumbersdeuteronomy",
   "slug": "03-section-exodusleviticusnumbersdeuteronomy",
   "sectionnum": 3,
@@ -1012,41 +1012,41 @@
       }
     },
     {
-      "id": "052-exodus21-22-21-23",
-      "slug": "052-exodus21-22-21-23",
+      "id": "052-exodus21-23-21-31",
+      "slug": "052-exodus21-23-21-31",
       "sequenceNumber": 52,
-      "title": "Exodus 21:22-21:23",
+      "title": "Exodus 21:23-21:31",
       "lessonKind": "passage",
-      "startVerse": "Exodus 21:22",
-      "endVerse": "Exodus 21:23",
+      "startVerse": "Exodus 21:23",
+      "endVerse": "Exodus 21:31",
       "passage": {
-        "display": "Exodus 21:22-21:23",
+        "display": "Exodus 21:23-21:31",
         "start": {
           "bookId": "Exodus",
           "chapter": 21,
-          "verse": 22,
-          "raw": "Exodus21_22",
+          "verse": 23,
+          "raw": "Exodus21_23",
           "bookName": "Exodus"
         },
         "end": {
           "bookId": "Exodus",
           "chapter": 21,
-          "verse": 23,
-          "raw": "21_23",
+          "verse": 31,
+          "raw": "21_31",
           "bookName": "Exodus"
         },
-        "startVerse": "Exodus 21:22",
-        "endVerse": "Exodus 21:23",
+        "startVerse": "Exodus 21:23",
+        "endVerse": "Exodus 21:31",
         "spansMultipleBooks": false,
-        "esvUrl": "https://www.esv.org/Exodus+21:22-21:23/"
+        "esvUrl": "https://www.esv.org/Exodus+21:23-21:31/"
       },
-      "lessonPath": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/052-exodus21-22-21-23/lesson.json",
+      "lessonPath": "apps/courses/content/sections/03-section-exodusleviticusnumbersdeuteronomy/lessons/052-exodus21-23-21-31/lesson.json",
       "notesAvailable": true,
-      "summaryAvailable": false,
+      "summaryAvailable": true,
       "resourceCount": 0,
       "source": {
-        "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/052_Exodus21_22-21_23",
-        "folderName": "052_Exodus21_22-21_23"
+        "relativeLessonDirectory": "03-Bucket-ExodusLeviticusNumbersDeuteronomy/052_Exodus21_23-21_31",
+        "folderName": "052_Exodus21_23-21_31"
       }
     }
   ],

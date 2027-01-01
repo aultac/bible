@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-27T02:41:07.839Z",
+  "generatedAt": "2027-01-01T14:33:24.743Z",
   "id": "051-exodus21-12-21-22",
   "slug": "051-exodus21-12-21-22",
   "sectionId": "03-section-exodusleviticusnumbersdeuteronomy",
@@ -58,7 +58,7 @@
   ],
   "youtube": {
     "videoId": "gffRTcfLVno",
-    "title": "Exodus 21:12-21:27",
+    "title": "Exodus 21:12-21:22",
     "url": "https://www.youtube.com/watch?v=gffRTcfLVno&list=PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
     "playlistId": "PLhEOtft6GPkCh5d27mIMwF8rJHsl6M6fz",
     "position": 53,
@@ -66,8 +66,8 @@
     "weekNumber": null,
     "lessonSequenceNumber": 51,
     "titleFormat": "passage",
-    "passageTitle": "Exodus 21:12-21:27",
-    "matchMethod": "special",
+    "passageTitle": "Exodus 21:12-21:22",
+    "matchMethod": "passage-title",
     "durationText": "49:17",
     "thumbnailUrl": "https://i.ytimg.com/vi/gffRTcfLVno/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLB5gyTbjLHLcAdxH2oVtoOZTJLymg"
   },
