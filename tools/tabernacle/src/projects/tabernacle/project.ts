@@ -18,7 +18,10 @@ export function buildTabernacleItems(
       label: raw.label,
       parentId: raw.parentId,
       claim: raw.claim,
-      visualNote: raw.visualNote,
+      visualNote:
+        raw.id === "E25-027"
+          ? "Gold, hammered work, one at each end, one piece with the mercy seat; wings spread above; faces toward each other and toward the mercy seat [T 25:18–20]. The upright human-like form draws on 2 Chr 3:13 and Ezek 1:5 [I]. Size, face, robe, and feather details are reconstructed for display."
+          : raw.visualNote,
       flagged: raw.flagged,
       verseText: raw.verseText,
       group: `Exodus ${raw.chapter} · ${raw.sectionHeading}`,
@@ -96,9 +99,9 @@ export const tabernacleProject: ProjectDefinition = {
           label: "Ark of the Covenant",
           description: "Close-up view of the Ark in the Most Holy Place (west end of the site)",
           cameraPose: {
-            position: [-11.4, 1.35, 1.55],
-            target: [-13.7, 0.72, 0],
-            fov: 36
+            position: [-10.85, 1.52, 1.65],
+            target: [-13.7, 0.85, 0],
+            fov: 38
           }
         },
         {

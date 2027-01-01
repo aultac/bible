@@ -87,9 +87,10 @@ const CLOUD_FRAG = [
   "  // Crisp cumulus silhouette — defined puffy edges instead of blurry smoke",
   "  float edgeSoft = mix(0.24, 0.14, vLayer);",
   "  float alpha = smoothstep(0.02, 0.02 + edgeSoft, d);",
-  "  // Soft fade near quad boundary to guarantee zero hard box clipping",
-  "  float quadFade = smoothstep(1.0, 0.72, max(abs(p.x), abs(p.y)));",
-  "  alpha *= quadFade * mix(0.72, 0.94, vLayer);",
+  "  // Soft fade near quad boundary + softer wispy condensation base so cloud never reads as painted snow",
+  "  float quadFade = smoothstep(1.0, 0.62, max(abs(p.x), abs(p.y)));",
+  "  float baseSoft = smoothstep(-0.98, -0.35, p.y);",
+  "  alpha *= quadFade * mix(0.55 + 0.45 * baseSoft, 1.0, vLayer) * mix(0.46, 0.88, vLayer);",
   "  if (alpha < 0.02) discard;",
   "",
   "  // Finite-difference cumulus surface normal for crisp 3D lobe shading",
@@ -174,33 +175,33 @@ export function createSummitCloud(
     let layer = 0.5;
 
     if (tier === 0) {
-      // Lower summit-wrapping collar & lee-side wisps trailing down the right/back crags
-      const isLeeWisp = i < 16;
-      const r = isLeeWisp ? 160 + rand() * 260 : 75 + rand() * 220;
-      spreadX = isLeeWisp ? 110 + rand() * 280 : Math.cos(angle) * r;
-      spreadZ = isLeeWisp ? 60 + rand() * 210 : Math.sin(angle) * r * 0.80;
-      yOffset = isLeeWisp ? -95 + rand() * 55 : -68 + rand() * 52;
-      sx = isLeeWisp ? 180 + rand() * 150 : 165 + rand() * 135;
-      sy = isLeeWisp ? 62 + rand() * 48 : 82 + rand() * 60;
-      layer = isLeeWisp ? 0.12 + rand() * 0.22 : 0.18 + rand() * 0.32;
+      // Soft wispy base & lee-side mist seated cleanly at the summit saddle (offset clear of front cliff)
+      const isLeeWisp = i < 18;
+      const r = isLeeWisp ? 165 + rand() * 240 : 95 + rand() * 185;
+      spreadX = isLeeWisp ? 130 + rand() * 250 : Math.cos(angle) * r - 35;
+      spreadZ = isLeeWisp ? 85 + rand() * 200 : Math.sin(angle) * r * 0.78 - 35;
+      yOffset = isLeeWisp ? 15 + rand() * 55 : 22 + rand() * 48;
+      sx = isLeeWisp ? 210 + rand() * 155 : 185 + rand() * 135;
+      sy = isLeeWisp ? 68 + rand() * 48 : 80 + rand() * 55;
+      layer = isLeeWisp ? 0.08 + rand() * 0.16 : 0.14 + rand() * 0.24;
     } else if (tier === 1) {
-      // Main dense cumulus deck resting squarely on and partially occluding the upper crags
-      const r = rand() * 205;
-      spreadX = Math.cos(angle) * r + 20;
-      spreadZ = Math.sin(angle) * r * 0.78 + 15;
-      yOffset = -28 + rand() * 58;
-      sx = 155 + rand() * 135;
-      sy = 96 + rand() * 78;
-      layer = 0.42 + rand() * 0.34;
+      // Main billowing cumulus deck seated directly on the summit crest
+      const r = rand() * 195;
+      spreadX = Math.cos(angle) * r + 10;
+      spreadZ = Math.sin(angle) * r * 0.76 + 10;
+      yOffset = 58 + rand() * 68;
+      sx = 175 + rand() * 140;
+      sy = 112 + rand() * 82;
+      layer = 0.44 + rand() * 0.34;
     } else {
-      // Sculpted cumulus crown rising directly from the seated deck
-      const r = rand() * 135;
-      spreadX = Math.cos(angle) * r + 18;
-      spreadZ = Math.sin(angle) * r * 0.74 + 18;
-      yOffset = 18 + rand() * 72;
-      sx = 125 + rand() * 110;
-      sy = 98 + rand() * 82;
-      layer = 0.68 + rand() * 0.30;
+      // Towering sculpted cumulus turrets crowning the peak
+      const r = rand() * 125;
+      spreadX = Math.cos(angle) * r + 12;
+      spreadZ = Math.sin(angle) * r * 0.72 + 12;
+      yOffset = 115 + rand() * 88;
+      sx = 140 + rand() * 115;
+      sy = 115 + rand() * 88;
+      layer = 0.70 + rand() * 0.30;
     }
 
     dummy.position.set(center[0] + spreadX, center[1] + yOffset, center[2] + spreadZ);

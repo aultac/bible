@@ -99,7 +99,7 @@ export async function createEngine(
   taggedMeshesGroup.name = "project-components-root";
   scene.add(taggedMeshesGroup);
 
-  const ark = createArkOfTheCovenant(sinai.sampleHeight, cubitStandard);
+  const ark = createArkOfTheCovenant(sinai.sampleHeight, cubitStandard, quality);
   taggedMeshesGroup.add(ark.group);
 
   const postProcessing = createPostProcessing(renderer, scene, camera, width, height, quality);

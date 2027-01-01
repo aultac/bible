@@ -34,6 +34,15 @@ function groupItemsByChapterAndSection(items: readonly ItemDefinition[]): readon
   return groups;
 }
 
+function formatVerseDisplay(verseText: string): string {
+  const trimmed = verseText.trim();
+  const startsQuoted = trimmed.startsWith("“") || trimmed.startsWith('"');
+  const endsQuoted = trimmed.endsWith("”") || trimmed.endsWith('"');
+  if (startsQuoted && endsQuoted) return trimmed;
+  if (startsQuoted) return trimmed;
+  return `“${trimmed}”`;
+}
+
 function buildMeterBarHtml(score: ItemImaginationScore | undefined): {
   readonly html: string;
   readonly tooltip: string;
@@ -44,7 +53,7 @@ function buildMeterBarHtml(score: ItemImaginationScore | undefined): {
       html: '<div class="meter-bar meter-unscored" title="Imagination Meter: Unscored (awaiting item-scores.jsonl)"><span>Unscored</span></div>'
     };
   }
-  const tip = `Text ${score.text}% · Referenced ${score.referenced}% · Imagined ${score.imagined}%`;
+  const tip = `From the text ${score.text}% · Referenced ${score.referenced}% · Imagined ${score.imagined}%`;
   return {
     tooltip: tip,
     html: [
@@ -72,7 +81,7 @@ function createMeterLegendOverlay(): {
     '  </div>',
     '  <p class="legend-intro">Every one of the 232 reveal items receives an integer split summing to <strong>100%</strong>, showing how much of what you see comes directly from Exodus 25–28 &amp; 30 versus wider Scripture/history versus 3D artistic reconstruction.</p>',
     '  <div class="legend-rows">',
-    '    <div class="legend-row"><span class="legend-swatch meter-text"></span><div><strong>Text [T/I]</strong> — Explicitly stated in Exodus 25–28, 30 (dimensions, materials, counts, placement, attachments).</div></div>',
+    '    <div class="legend-row"><span class="legend-swatch meter-text"></span><div><strong>From the text</strong> — Explicitly described in Exodus 25–28, 30 (dimensions, materials, counts, placement, attachments).</div></div>',
     '    <div class="legend-row"><span class="legend-swatch meter-ref"></span><div><strong>Referenced</strong> — Constrained by wider Scripture (e.g., Exod 31:18 two tablets), classical Jewish/historical sources, or Late Bronze Age archaeology.</div></div>',
     '    <div class="legend-row"><span class="legend-swatch meter-img"></span><div><strong>Imagined</strong> — Unconstrained visual details the 3D artist must fill in (e.g., exact cherubim form, molding profiles, joinery).</div></div>',
     '    <div class="legend-row"><span class="legend-swatch meter-unscored-swatch"></span><div><strong>Unscored</strong> — Shown honestly until <code>research/item-scores.jsonl</code> is finalized; no placeholder numbers are fabricated.</div></div>',
@@ -234,14 +243,14 @@ export function createSceneHud(
   const cubitBtn = document.createElement("button");
   cubitBtn.type = "button";
   cubitBtn.className = "pill-btn";
-  cubitBtn.title = "Switch biblical cubit length (18 in Common vs 20.7 in Royal)";
+  cubitBtn.title = "Switch biblical cubit length (18 in Common vs 20.6 in Royal)";
   function syncCubitLabel(): void {
     const spec = CUBIT_SPECS[engine.getCubitStandard()];
     cubitBtn.textContent = `Cubit: ${spec.shortLabel}`;
   }
   syncCubitLabel();
   cubitBtn.addEventListener("click", () => {
-    const next: CubitStandard = engine.getCubitStandard() === "common-18in" ? "royal-20.7in" : "common-18in";
+    const next: CubitStandard = engine.getCubitStandard() === "common-18in" ? "royal-20.6in" : "common-18in";
     engine.setCubitStandard(next);
     syncCubitLabel();
   });
@@ -353,7 +362,7 @@ export function createSceneHud(
         const scoreBreakdownHtml = score
           ? [
               '<div class="detail-meter-breakdown">',
-              `  <div class="detail-meter-nums"><span class="m-txt">Text ${score.text}%</span> · <span class="m-ref">Referenced ${score.referenced}%</span> · <span class="m-img">Imagined ${score.imagined}%</span></div>`,
+              `  <div class="detail-meter-nums"><span class="m-txt">From the text ${score.text}%</span> · <span class="m-ref">Referenced ${score.referenced}%</span> · <span class="m-img">Imagined ${score.imagined}%</span></div>`,
               score.rationale ? `  <p class="detail-rationale">${score.rationale}</p>` : "",
               score.sources.length > 0 ? `  <p class="detail-sources"><strong>Sources:</strong> ${score.sources.join("; ")}</p>` : "",
               '</div>'
@@ -361,7 +370,7 @@ export function createSceneHud(
           : '<div class="detail-meter-breakdown unscored">Imagination Meter: <strong>Unscored</strong> (pending theologian <code>item-scores.jsonl</code>)</div>';
 
         detail.innerHTML = [
-          `<blockquote class="detail-verse"><span class="detail-verse-ref">Exodus ${item.ref} (ESV)</span> “${item.verseText}”</blockquote>`,
+          `<blockquote class="detail-verse"><span class="detail-verse-ref">Exodus ${item.ref} (ESV)</span> ${formatVerseDisplay(item.verseText)}</blockquote>`,
           `<div class="detail-meta"><span>Claim: <strong>${item.claim}</strong></span> · <span>ID: <code>${item.id}</code></span></div>`,
           item.visualNote ? `<p class="detail-note">${item.visualNote}</p>` : "",
           scoreBreakdownHtml

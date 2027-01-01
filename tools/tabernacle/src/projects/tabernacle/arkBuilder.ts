@@ -1,5 +1,8 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { seededRandom } from "../../engine/noise.ts";
 import { patchSacredFireMaterial, type SacredFireUniforms } from "../../engine/sacredFireReveal.ts";
+import type { QualityProfile } from "../../engine/types.ts";
 import { CUBIT_SPECS, TABERNACLE_ZONES, type CubitStandard } from "./cubitConfig.ts";
 
 export interface ArkController {
@@ -32,7 +35,11 @@ export const ARK_ITEM_IDS = new Set<string>([
   "E25-028", "E25-029", "E25-030", "E25-031", "E25-032", "E25-033"
 ]);
 
-/** Procedurally generates hand-hammered 24K pure-gold normal + roughness maps */
+/**
+ * Generates broad, irregular hand-hammered 24K gold normal + roughness maps.
+ * Uses a seamless toroidal cellular (Voronoi-like) dimple field so flat sheets and
+ * sculpted surfaces catch authentic hammered-metal specular facets with roughness 0.18-0.30.
+ */
 function createHammeredGoldTextures(): {
   readonly normalMap: THREE.CanvasTexture;
   readonly roughnessMap: THREE.CanvasTexture;
@@ -41,11 +48,26 @@ function createHammeredGoldTextures(): {
   const size = 256;
   const hData = new Float32Array(size * size);
 
-  for (let i = 0; i < 520; i++) {
-    const cx = ((i * 73.13) % 1) * size;
-    const cy = ((i * 37.89) % 1) * size;
-    const rad = 4 + ((i * 19.3) % 6);
-    const depth = 0.20 + ((i * 11.7) % 0.35);
+  // Broad, genuinely irregular hand-hammered facets (seeded PRNG — zero diagonal grid)
+  const rand = seededRandom(77319);
+  const facetCount = 290;
+  const ptsX = new Float32Array(facetCount);
+  const ptsY = new Float32Array(facetCount);
+  const ptsR = new Float32Array(facetCount);
+  const ptsD = new Float32Array(facetCount);
+
+  for (let i = 0; i < facetCount; i++) {
+    ptsX[i] = rand() * size;
+    ptsY[i] = rand() * size;
+    ptsR[i] = 9 + rand() * 14;
+    ptsD[i] = 0.24 + rand() * 0.34;
+  }
+
+  for (let i = 0; i < facetCount; i++) {
+    const cx = ptsX[i]!;
+    const cy = ptsY[i]!;
+    const rad = ptsR[i]!;
+    const depth = ptsD[i]!;
     const rCeil = Math.ceil(rad);
     for (let dy = -rCeil; dy <= rCeil; dy++) {
       for (let dx = -rCeil; dx <= rCeil; dx++) {
@@ -53,8 +75,12 @@ function createHammeredGoldTextures(): {
         if (d < 1) {
           const x = (Math.floor(cx) + dx + size) % size;
           const y = (Math.floor(cy) + dy + size) % size;
-          const bowl = (1 - d * d) * depth;
-          hData[y * size + x] = Math.min(1, hData[y * size + x]! + bowl * 0.35);
+          // Smooth concave hammered dimple with crisp ridge at cell boundary
+          const bowl = (1 - d * d) * (1 - d * d) * depth;
+          const cur = hData[y * size + x]!;
+          if (bowl > cur) {
+            hData[y * size + x] = cur * 0.35 + bowl * 0.65;
+          }
         }
       }
     }
@@ -78,8 +104,8 @@ function createHammeredGoldTextures(): {
       const hR = hData[y * size + ((x + 1) % size)]!;
       const hU = hData[((y - 1 + size) % size) * size + x]!;
       const hD = hData[((y + 1) % size) * size + x]!;
-      const dx = (hL - hR) * 1.6;
-      const dy = (hU - hD) * 1.6;
+      const dx = (hL - hR) * 2.1;
+      const dy = (hU - hD) * 2.1;
       const dz = 1.0;
       const len = Math.hypot(dx, dy, dz);
       const idx = (y * size + x) * 4;
@@ -88,7 +114,11 @@ function createHammeredGoldTextures(): {
       nImg.data[idx + 2] = Math.round(((dz / len) * 0.5 + 0.5) * 255);
       nImg.data[idx + 3] = 255;
 
-      const rVal = Math.round(THREE.MathUtils.clamp(48 + hData[y * size + x]! * 44, 38, 102));
+      // Exact physical roughness range 0.18..0.30 (46..77 in 0..255), slightly smoother on high ridges,
+      // slightly rougher inside hammered dimple troughs
+      const h = hData[y * size + x]!;
+      const rFloat = THREE.MathUtils.clamp(0.19 + h * 0.11, 0.18, 0.31);
+      const rVal = Math.round(rFloat * 255);
       rImg.data[idx] = rVal;
       rImg.data[idx + 1] = rVal;
       rImg.data[idx + 2] = rVal;
@@ -101,12 +131,12 @@ function createHammeredGoldTextures(): {
   const normalMap = new THREE.CanvasTexture(norCanvas);
   normalMap.wrapS = THREE.RepeatWrapping;
   normalMap.wrapT = THREE.RepeatWrapping;
-  normalMap.repeat.set(3, 3);
+  normalMap.repeat.set(2.5, 2.5);
 
   const roughnessMap = new THREE.CanvasTexture(roughCanvas);
   roughnessMap.wrapS = THREE.RepeatWrapping;
   roughnessMap.wrapT = THREE.RepeatWrapping;
-  roughnessMap.repeat.set(3, 3);
+  roughnessMap.repeat.set(2.5, 2.5);
 
   return {
     normalMap,
@@ -118,61 +148,59 @@ function createHammeredGoldTextures(): {
   };
 }
 
-/** Procedurally generates warm Sinai acacia wood grain albedo + normal maps */
+/** Procedurally generates rich desert acacia wood grain albedo + normal maps */
 function createAcaciaWoodTextures(): {
   readonly map: THREE.CanvasTexture;
   readonly normalMap: THREE.CanvasTexture;
   readonly dispose: () => void;
 } {
-  const size = 256;
-  const colCanvas = document.createElement("canvas");
-  colCanvas.width = size;
-  colCanvas.height = size;
-  const cCtx = colCanvas.getContext("2d")!;
-  const cImg = cCtx.createImageData(size, size);
+  const w = 256;
+  const h = 256;
+  const diffCanvas = document.createElement("canvas");
+  diffCanvas.width = w;
+  diffCanvas.height = h;
+  const ctx = diffCanvas.getContext("2d")!;
+  const img = ctx.createImageData(w, h);
 
   const norCanvas = document.createElement("canvas");
-  norCanvas.width = size;
-  norCanvas.height = size;
+  norCanvas.width = w;
+  norCanvas.height = h;
   const nCtx = norCanvas.getContext("2d")!;
-  const nImg = nCtx.createImageData(size, size);
+  const nImg = nCtx.createImageData(w, h);
 
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const u = x / size;
-      const v = y / size;
-      const wave = Math.sin((v * 26 + Math.sin(u * Math.PI * 4) * 1.4) * Math.PI) * 0.5 + 0.5;
-      const fine = Math.sin((v * 95 + u * 6) * Math.PI) * 0.5 + 0.5;
-      const grain = wave * 0.68 + fine * 0.32;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const u = x / w;
+      const v = y / h;
+      const grain =
+        Math.sin(v * 52 + Math.sin(u * 9.5) * 2.4) * 0.5 +
+        Math.sin(v * 140 + u * 16) * 0.25 +
+        Math.sin((u * 4 + v * 3) * Math.PI * 2) * 0.25;
+      const t = THREE.MathUtils.clamp(grain * 0.5 + 0.5, 0, 1);
+      const idx = (y * w + x) * 4;
+      img.data[idx] = Math.round(78 + t * 56);
+      img.data[idx + 1] = Math.round(45 + t * 34);
+      img.data[idx + 2] = Math.round(24 + t * 18);
+      img.data[idx + 3] = 255;
 
-      const r = Math.round(88 + grain * 64);
-      const g = Math.round(48 + grain * 42);
-      const b = Math.round(24 + grain * 22);
-      const idx = (y * size + x) * 4;
-      cImg.data[idx] = r;
-      cImg.data[idx + 1] = g;
-      cImg.data[idx + 2] = b;
-      cImg.data[idx + 3] = 255;
-
+      const ny = Math.cos(v * 52 + Math.sin(u * 9.5) * 2.4) * 0.35;
       nImg.data[idx] = 128;
-      nImg.data[idx + 1] = Math.round(128 + (fine - 0.5) * 42);
-      nImg.data[idx + 2] = 248;
+      nImg.data[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+      nImg.data[idx + 2] = 240;
       nImg.data[idx + 3] = 255;
     }
   }
-  cCtx.putImageData(cImg, 0, 0);
+  ctx.putImageData(img, 0, 0);
   nCtx.putImageData(nImg, 0, 0);
 
-  const map = new THREE.CanvasTexture(colCanvas);
+  const map = new THREE.CanvasTexture(diffCanvas);
+  map.colorSpace = THREE.SRGBColorSpace;
   map.wrapS = THREE.RepeatWrapping;
   map.wrapT = THREE.RepeatWrapping;
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.repeat.set(2, 2);
 
   const normalMap = new THREE.CanvasTexture(norCanvas);
   normalMap.wrapS = THREE.RepeatWrapping;
   normalMap.wrapT = THREE.RepeatWrapping;
-  normalMap.repeat.set(2, 2);
 
   return {
     map,
@@ -184,34 +212,36 @@ function createAcaciaWoodTextures(): {
   };
 }
 
-/** Carved warm-grey Sinai stone texture with subtle archaic incised script lines for the Testimony tablets */
+/** Pale limestone texture with subtle incised ancient-script lines for the rectangular tablets */
 function createStoneTabletTexture(): THREE.CanvasTexture {
+  const w = 256;
+  const h = 384;
   const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 256;
+  canvas.width = w;
+  canvas.height = h;
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#b5a894";
-  ctx.fillRect(0, 0, 256, 256);
 
-  // Subtle mineral speckles
-  for (let i = 0; i < 900; i++) {
-    const x = ((i * 67.3) % 1) * 256;
-    const y = ((i * 41.7) % 1) * 256;
-    ctx.fillStyle = i % 2 === 0 ? "rgba(90,78,66,0.12)" : "rgba(235,226,210,0.12)";
-    ctx.fillRect(x, y, 2, 2);
+  ctx.fillStyle = "#c8beb0";
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle limestone grain speckle
+  for (let i = 0; i < 650; i++) {
+    const x = ((i * 73.1) % 1) * w;
+    const y = ((i * 41.7) % 1) * h;
+    ctx.fillStyle = i % 2 === 0 ? "rgba(95,85,72,0.10)" : "rgba(245,238,225,0.12)";
+    ctx.fillRect(x, y, 3, 2);
   }
 
-  // Subtle horizontal incised archaic script bands (stylized, reverent)
-  ctx.strokeStyle = "rgba(62, 52, 42, 0.42)";
-  ctx.lineWidth = 2;
-  for (let row = 0; row < 8; row++) {
-    const y = 52 + row * 22;
+  // Subtle incised horizontal script rows (paleo-Hebrew inspired strokes, non-legible decorative marks)
+  ctx.strokeStyle = "rgba(62,54,46,0.52)";
+  ctx.lineWidth = 2.0;
+  for (let row = 0; row < 12; row++) {
+    const y = 34 + row * 27;
     ctx.beginPath();
-    ctx.moveTo(42, y);
-    for (let seg = 0; seg < 12; seg++) {
-      const x = 42 + seg * 14;
-      const jig = ((row * 13 + seg * 7) % 5) - 2;
-      ctx.lineTo(x + 10, y + jig * 1.1);
+    for (let x = 24; x < w - 24; x += 11) {
+      const jitter = Math.sin(x * 0.41 + row * 2.1) * 3.5;
+      ctx.moveTo(x, y + jitter);
+      ctx.lineTo(x + 6, y - jitter * 0.6);
     }
     ctx.stroke();
   }
@@ -221,37 +251,56 @@ function createStoneTabletTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-/** Soft radial glow texture for Exod 25:22 Shekinah light between the cherubim (strictly no figure) */
+/** Soft radial golden-white radiance sprite texture for Exodus 25:22 (abstract light, zero figure) */
 function createShekinahGlowTexture(): THREE.CanvasTexture {
+  const size = 256;
   const canvas = document.createElement("canvas");
-  canvas.width = 128;
-  canvas.height = 128;
+  canvas.width = size;
+  canvas.height = size;
   const ctx = canvas.getContext("2d")!;
-  const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
-  grad.addColorStop(0, "rgba(255, 252, 236, 1.0)");
-  grad.addColorStop(0.24, "rgba(255, 226, 156, 0.72)");
-  grad.addColorStop(0.58, "rgba(245, 178, 72, 0.24)");
-  grad.addColorStop(1, "rgba(245, 150, 40, 0.0)");
+  const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  grad.addColorStop(0.0, "rgba(255, 250, 228, 1.0)");
+  grad.addColorStop(0.24, "rgba(255, 226, 152, 0.78)");
+  grad.addColorStop(0.55, "rgba(248, 186, 78, 0.28)");
+  grad.addColorStop(1.0, "rgba(240, 160, 40, 0.0)");
   ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 128, 128);
-  return new THREE.CanvasTexture(canvas);
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
-/** Builds a single sculpted golden feather pinion blade for multi-tiered feathered cherubim wings */
-function buildFeatherBladeGeometry(length: number, width: number): THREE.BufferGeometry {
-  const shape = new THREE.Shape();
-  shape.moveTo(0, 0);
-  shape.bezierCurveTo(length * 0.25, width * 0.75, length * 0.72, width * 0.65, length, width * 0.08);
-  shape.bezierCurveTo(length * 0.76, -width * 0.42, length * 0.28, -width * 0.48, 0, 0);
+/** Soft grounded contact-shadow / ambient-occlusion decal texture beneath the Ark */
+function createContactShadowTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  const img = ctx.createImageData(size, size);
 
-  return new THREE.ExtrudeGeometry(shape, {
-    depth: 0.016,
-    bevelEnabled: true,
-    bevelThickness: 0.007,
-    bevelSize: 0.006,
-    bevelSegments: 2,
-    curveSegments: 12
-  });
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      // Normalized -1..1
+      const nx = (x / (size - 1)) * 2 - 1;
+      const ny = (y / (size - 1)) * 2 - 1;
+      // Soft rounded-rectangle distance matching the 1.5 x 2.5 ark footprint
+      const dx = Math.max(0, Math.abs(nx) - 0.36);
+      const dy = Math.max(0, Math.abs(ny) - 0.50);
+      const dist = Math.hypot(dx, dy);
+      const alpha = THREE.MathUtils.clamp(1.0 - dist / 0.48, 0, 1);
+      const smooth = alpha * alpha * (3 - 2 * alpha);
+      const idx = (y * size + x) * 4;
+      img.data[idx] = 28;
+      img.data[idx + 1] = 20;
+      img.data[idx + 2] = 14;
+      img.data[idx + 3] = Math.round(smooth * 155);
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 function tagTree(obj: THREE.Object3D, itemId: string): void {
@@ -262,7 +311,8 @@ function tagTree(obj: THREE.Object3D, itemId: string): void {
 
 export function createArkOfTheCovenant(
   sampleHeight: (x: number, z: number) => number,
-  initialCubit: CubitStandard = "common-18in"
+  initialCubit: CubitStandard = "common-18in",
+  quality?: QualityProfile
 ): ArkController {
   const root = new THREE.Group();
   root.name = "ark-of-the-covenant-root";
@@ -280,6 +330,7 @@ export function createArkOfTheCovenant(
   const acaciaTex = createAcaciaWoodTextures();
   const tabletTex = createStoneTabletTexture();
   const glowTex = createShekinahGlowTexture();
+  const shadowTex = createContactShadowTexture();
 
   const geometries: THREE.BufferGeometry[] = [];
   const materials: THREE.Material[] = [];
@@ -290,18 +341,35 @@ export function createArkOfTheCovenant(
     return g;
   }
 
-  function makeGoldMat(minY: number, maxY: number, polished = false, transparent = false): {
+  /**
+   * Hammered 24K pure gold PBR material (cherubim-brief.md §7):
+   * Base color #F6CE78, metalness 1.0, roughness 0.18-0.30 via roughnessMap,
+   * broad hammer facets in normalMap, rich desert-sky environment reflections.
+   */
+  function makeGoldMat(
+    minY: number,
+    maxY: number,
+    options?: {
+      readonly normalStrength?: number;
+      readonly transparent?: boolean;
+      readonly vertexColors?: boolean;
+    }
+  ): {
     mat: THREE.MeshStandardMaterial;
     sf: SacredFireUniforms;
   } {
+    const ns = options?.normalStrength ?? 0.30;
+    const transparent = options?.transparent ?? false;
+    const vertexColors = options?.vertexColors ?? false;
     const mat = new THREE.MeshStandardMaterial({
-      color: polished ? 0xffcf54 : 0xf2bc3e,
-      metalness: 0.96,
-      roughness: polished ? 0.16 : 0.23,
+      color: 0xf0ba48,
+      metalness: 1.0,
+      roughness: 1.0, // Multiplied by roughnessMap (0.18..0.31)
       normalMap: goldTex.normalMap,
-      normalScale: new THREE.Vector2(polished ? 0.14 : 0.28, polished ? 0.14 : 0.28),
+      normalScale: new THREE.Vector2(ns, ns),
       roughnessMap: goldTex.roughnessMap,
-      envMapIntensity: 1.45,
+      envMapIntensity: 1.80,
+      vertexColors,
       transparent,
       side: transparent ? THREE.DoubleSide : THREE.FrontSide
     });
@@ -318,7 +386,7 @@ export function createArkOfTheCovenant(
       color: 0xffffff,
       map: acaciaTex.map,
       normalMap: acaciaTex.normalMap,
-      normalScale: new THREE.Vector2(0.6, 0.6),
+      normalScale: new THREE.Vector2(0.55, 0.55),
       roughness: 0.74,
       metalness: 0.04,
       transparent
@@ -340,38 +408,62 @@ export function createArkOfTheCovenant(
     });
   }
 
+  // Exact Biblical exterior dimensions (Exodus 25:10, 25:17): 2.5 x 1.5 x 1.5 cubits
   const L = 2.5;
   const B = 1.5;
   const H = 1.5;
-  const wallT = 0.095;
+  const outSkin = 0.018; // Gold overlay thickness taken from INSIDE the 2.5 x 1.5 x 1.5 envelope (QA #6)
+  const woodB = B - outSkin * 2;
+  const woodL = L - outSkin * 2;
+  const wallT = 0.088;
   const cutawayUniforms: SacredFireUniforms[] = [];
 
-  // --- E25-016: Acacia wood chest (2.5 x 1.5 x 1.5 cubits) ---
+  // Soft ground contact shadow / AO plane directly beneath the Ark
+  const contactShadowMat = new THREE.MeshBasicMaterial({
+    map: shadowTex,
+    transparent: true,
+    opacity: 0.0,
+    depthWrite: false
+  });
+  materials.push(contactShadowMat);
+  const contactShadow = new THREE.Mesh(
+    trackGeo(new THREE.PlaneGeometry(B * 2.1, L * 1.7)),
+    contactShadowMat
+  );
+  contactShadow.rotation.x = -Math.PI / 2;
+  contactShadow.position.set(0, 0.008, 0);
+  contactShadow.renderOrder = 1;
+  cubitPivot.add(contactShadow);
+
+  // --- E25-016: Acacia wood chest (inset by outSkin so finished gold exterior is exact 2.5 x 1.5 x 1.5) ---
   {
     const g = new THREE.Group();
     const { mat: woodMat, sf: sfWood } = makeAcaciaMat(0, H);
     const { mat: woodFrontMat, sf: sfWoodFront } = makeAcaciaMat(0, H, true);
     cutawayUniforms.push(sfWoodFront);
 
-    const floor = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(B, wallT, L)), woodMat);
+    const floor = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(woodB, wallT, woodL)), woodMat);
     floor.position.set(0, wallT / 2, 0);
     floor.castShadow = true;
+    floor.receiveShadow = true;
     g.add(floor);
 
-    const westWall = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(wallT, H - wallT, L)), woodMat);
-    westWall.position.set(-B / 2 + wallT / 2, wallT + (H - wallT) / 2, 0);
+    const westWall = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(wallT, H - wallT, woodL)), woodMat);
+    westWall.position.set(-woodB / 2 + wallT / 2, wallT + (H - wallT) / 2, 0);
     westWall.castShadow = true;
+    westWall.receiveShadow = true;
     g.add(westWall);
 
-    const eastWall = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(wallT, H - wallT, L)), woodFrontMat);
-    eastWall.position.set(B / 2 - wallT / 2, wallT + (H - wallT) / 2, 0);
+    const eastWall = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(wallT, H - wallT, woodL)), woodFrontMat);
+    eastWall.position.set(woodB / 2 - wallT / 2, wallT + (H - wallT) / 2, 0);
     eastWall.castShadow = true;
     g.add(eastWall);
 
     for (const s of [-1, 1]) {
-      const endWall = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(B - wallT * 2, H - wallT, wallT)), woodMat);
-      endWall.position.set(0, wallT + (H - wallT) / 2, s * (L / 2 - wallT / 2));
+      const endWall = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(woodB - wallT * 2, H - wallT, wallT)), woodMat);
+      endWall.position.set(0, wallT + (H - wallT) / 2, s * (woodL / 2 - wallT / 2));
       endWall.castShadow = true;
+      endWall.receiveShadow = true;
       g.add(endWall);
     }
 
@@ -379,57 +471,44 @@ export function createArkOfTheCovenant(
     registerPart("E25-016", g, [sfWood, sfWoodFront]);
   }
 
-  // --- E25-017: Pure gold overlay, outside (with recessed architectural panel trim & stepped plinth) ---
+  // --- E25-017: Pure gold overlay, outside (exact 2.5 x 1.5 x 1.5 cubits; plain hammered gold sheet, QA #6 & #7) ---
   {
     const g = new THREE.Group();
-    const { mat: goldOut, sf: sfOut } = makeGoldMat(0, H, false, false);
-    const { mat: goldOutFront, sf: sfOutFront } = makeGoldMat(0, H, false, true);
+    const { mat: goldOut, sf: sfOut } = makeGoldMat(0, H, { normalStrength: 0.22 });
+    const { mat: goldOutFront, sf: sfOutFront } = makeGoldMat(0, H, { normalStrength: 0.22, transparent: true });
     cutawayUniforms.push(sfOutFront);
 
-    const skin = 0.020;
-    const wSheet = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(skin, H, L + skin * 2)), goldOut);
-    wSheet.position.set(-B / 2 - skin / 2, H / 2, 0);
+    // West & East long walls (exact outer X = ±B/2)
+    const wSheet = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(outSkin, H, L)), goldOut);
+    wSheet.position.set(-B / 2 + outSkin / 2, H / 2, 0);
     wSheet.castShadow = true;
+    wSheet.receiveShadow = true;
     g.add(wSheet);
 
-    const eSheet = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(skin, H, L + skin * 2)), goldOutFront);
-    eSheet.position.set(B / 2 + skin / 2, H / 2, 0);
+    const eSheet = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(outSkin, H, L)), goldOutFront);
+    eSheet.position.set(B / 2 - outSkin / 2, H / 2, 0);
     eSheet.castShadow = true;
+    eSheet.receiveShadow = true;
     g.add(eSheet);
 
-    // Sculpted raised panel frames on the East front & West back walls
-    const railHGeo = trackGeo(new THREE.BoxGeometry(0.024, 0.055, L - 0.24));
-    const stileGeo = trackGeo(new THREE.BoxGeometry(0.024, H - 0.36, 0.055));
-    for (const [sx, m] of [[-1, goldOut], [1, goldOutFront]] as const) {
-      const fx = sx * (B / 2 + skin + 0.008);
-      for (const py of [0.22, H - 0.16]) {
-        const rail = new THREE.Mesh(railHGeo, m);
-        rail.position.set(fx, py, 0);
-        g.add(rail);
-      }
-      for (const pz of [-L / 2 + 0.15, 0, L / 2 - 0.15]) {
-        const stile = new THREE.Mesh(stileGeo, m);
-        stile.position.set(fx, H / 2 + 0.03, pz);
-        g.add(stile);
-      }
-    }
-
+    // North & South short walls (exact outer Z = ±L/2)
     for (const s of [-1, 1]) {
-      const endSheet = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(B + skin * 2, H, skin)), goldOut);
-      endSheet.position.set(0, H / 2, s * (L / 2 + skin / 2));
+      const endSheet = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(B - outSkin * 2, H, outSkin)), goldOut);
+      endSheet.position.set(0, H / 2, s * (L / 2 - outSkin / 2));
       endSheet.castShadow = true;
+      endSheet.receiveShadow = true;
       g.add(endSheet);
     }
 
-    // Two-step beveled gold base plinth
-    const plinth1 = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(B + 0.12, 0.055, L + 0.12)), goldOut);
-    plinth1.position.set(0, 0.0275, 0);
-    plinth1.castShadow = true;
-    g.add(plinth1);
-
-    const plinth2 = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(B + 0.075, 0.055, L + 0.075)), goldOut);
-    plinth2.position.set(0, 0.0825, 0);
-    g.add(plinth2);
+    // Subtle rounded vertical corner arris strips (flush within B x L) so metallic edges catch sunlight
+    const cornerGeo = trackGeo(new THREE.CylinderGeometry(outSkin * 0.55, outSkin * 0.55, H, 10));
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const edge = new THREE.Mesh(cornerGeo, sx > 0 ? goldOutFront : goldOut);
+        edge.position.set(sx * (B / 2 - outSkin * 0.5), H / 2, sz * (L / 2 - outSkin * 0.5));
+        g.add(edge);
+      }
+    }
 
     cubitPivot.add(g);
     registerPart("E25-017", g, [sfOut, sfOutFront]);
@@ -438,13 +517,13 @@ export function createArkOfTheCovenant(
   // --- E25-018: Pure gold overlay, inside ---
   {
     const g = new THREE.Group();
-    const { mat: goldIn, sf: sfIn } = makeGoldMat(0, H, true, false);
-    const { mat: goldInFront, sf: sfInFront } = makeGoldMat(0, H, true, true);
+    const { mat: goldIn, sf: sfIn } = makeGoldMat(0, H, { normalStrength: 0.24 });
+    const { mat: goldInFront, sf: sfInFront } = makeGoldMat(0, H, { normalStrength: 0.24, transparent: true });
     cutawayUniforms.push(sfInFront);
 
     const skin = 0.015;
-    const inL = L - wallT * 2;
-    const inB = B - wallT * 2;
+    const inL = woodL - wallT * 2;
+    const inB = woodB - wallT * 2;
     const inH = H - wallT;
 
     const floorIn = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(inB, skin, inL)), goldIn);
@@ -469,43 +548,35 @@ export function createArkOfTheCovenant(
     registerPart("E25-018", g, [sfIn, sfInFront]);
   }
 
-  // --- E25-019: Ornate stepped crown molding of gold around the top perimeter (zer) ---
+  // --- E25-019: Clean continuous crown molding of gold around the top perimeter (zer; no corner knobs, QA #8) ---
   {
     const g = new THREE.Group();
-    const { mat: moldMat, sf: sfMold } = makeGoldMat(H - 0.1, H + 0.18, true, false);
-    const rimH = 0.11;
-    const rimT = 0.072;
+    const { mat: moldMat, sf: sfMold } = makeGoldMat(H - 0.1, H + 0.15, { normalStrength: 0.22 });
+    const rimH = 0.095;
+    const rimT = 0.056;
 
     for (const s of [-1, 1]) {
-      const longBar = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(rimT, rimH, L + 0.16)), moldMat);
-      longBar.position.set(s * (B / 2 + 0.03), H + rimH * 0.35, 0);
+      const longBar = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(rimT, rimH, L + rimT * 1.4)), moldMat);
+      longBar.position.set(s * (B / 2 + rimT * 0.2), H + rimH * 0.30, 0);
       longBar.castShadow = true;
+      longBar.receiveShadow = true;
       g.add(longBar);
 
-      const capBead = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.032, 0.032, L + 0.16, 14)), moldMat);
+      const capBead = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.024, 0.024, L + rimT * 1.4, 14)), moldMat);
       capBead.rotation.x = Math.PI / 2;
-      capBead.position.set(s * (B / 2 + 0.052), H + rimH * 0.88, 0);
+      capBead.position.set(s * (B / 2 + rimT * 0.45), H + rimH * 0.78, 0);
       g.add(capBead);
 
-      const shortBar = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(B + 0.16, rimH, rimT)), moldMat);
-      shortBar.position.set(0, H + rimH * 0.35, s * (L / 2 + 0.03));
+      const shortBar = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(B + rimT * 1.4, rimH, rimT)), moldMat);
+      shortBar.position.set(0, H + rimH * 0.30, s * (L / 2 + rimT * 0.2));
       shortBar.castShadow = true;
+      shortBar.receiveShadow = true;
       g.add(shortBar);
 
-      const shortBead = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.032, 0.032, B + 0.16, 14)), moldMat);
+      const shortBead = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.024, 0.024, B + rimT * 1.4, 14)), moldMat);
       shortBead.rotation.z = Math.PI / 2;
-      shortBead.position.set(0, H + rimH * 0.88, s * (L / 2 + 0.052));
+      shortBead.position.set(0, H + rimH * 0.78, s * (L / 2 + rimT * 0.45));
       g.add(shortBead);
-    }
-
-    // Subtle decorative corner finials on the crown molding
-    const cornerBossGeo = trackGeo(new THREE.OctahedronGeometry(0.055, 1));
-    for (const sx of [-1, 1]) {
-      for (const sz of [-1, 1]) {
-        const boss = new THREE.Mesh(cornerBossGeo, moldMat);
-        boss.position.set(sx * (B / 2 + 0.055), H + rimH * 0.92, sz * (L / 2 + 0.055));
-        g.add(boss);
-      }
     }
 
     cubitPivot.add(g);
@@ -514,19 +585,19 @@ export function createArkOfTheCovenant(
 
   // --- E25-020: Four cast gold rings on its four feet ---
   const ringY = 0.25;
-  const ringX = B / 2 + 0.095;
+  const ringX = B / 2 + 0.092;
   const ringZ = L / 2 - 0.30;
   {
     const g = new THREE.Group();
-    const { mat: ringMat, sf: sfRing } = makeGoldMat(0.05, 0.45, true, false);
-    const torusGeo = trackGeo(new THREE.TorusGeometry(0.11, 0.028, 16, 32));
-    const lugGeo = trackGeo(new THREE.CylinderGeometry(0.06, 0.075, 0.10, 14));
+    const { mat: ringMat, sf: sfRing } = makeGoldMat(0.05, 0.45, { normalStrength: 0.20 });
+    const torusGeo = trackGeo(new THREE.TorusGeometry(0.11, 0.028, 18, 36));
+    const lugGeo = trackGeo(new THREE.CylinderGeometry(0.055, 0.070, 0.095, 16));
     lugGeo.rotateZ(Math.PI / 2);
 
     for (const sx of [-1, 1]) {
       for (const sz of [-1, 1]) {
         const lug = new THREE.Mesh(lugGeo, ringMat);
-        lug.position.set(sx * (B / 2 + 0.03), ringY, sz * ringZ);
+        lug.position.set(sx * (B / 2 + 0.024), ringY, sz * ringZ);
         lug.castShadow = true;
         g.add(lug);
 
@@ -556,7 +627,7 @@ export function createArkOfTheCovenant(
   {
     const g = new THREE.Group();
     const { mat: poleWood, sf: sfPoleWood } = makeAcaciaMat(-0.2, 0.5);
-    const cylGeo = trackGeo(new THREE.CylinderGeometry(poleRadius, poleRadius, poleLen, 16));
+    const cylGeo = trackGeo(new THREE.CylinderGeometry(poleRadius, poleRadius, poleLen, 18));
     cylGeo.rotateX(Math.PI / 2);
 
     for (const sx of [-1, 1]) {
@@ -570,32 +641,29 @@ export function createArkOfTheCovenant(
     registerPart("E25-021", g, [sfPoleWood]);
   }
 
-  // --- E25-022: Poles overlaid with gold ---
+  // --- E25-022: Poles overlaid with gold (plain rounded gold-covered ends; no collars/ball finials, QA #9) ---
   let polesGoldUniforms: SacredFireUniforms | null = null;
   {
     const g = new THREE.Group();
-    const { mat: poleGold, sf: sfPoleGold } = makeGoldMat(-0.2, 0.5, false, false);
+    const { mat: poleGold, sf: sfPoleGold } = makeGoldMat(-0.2, 0.5, { normalStrength: 0.26 });
     polesGoldUniforms = sfPoleGold;
-    const sheathGeo = trackGeo(new THREE.CylinderGeometry(poleRadius + 0.008, poleRadius + 0.008, poleLen + 0.04, 18));
+    const sheathR = poleRadius + 0.008;
+    const sheathGeo = trackGeo(new THREE.CylinderGeometry(sheathR, sheathR, poleLen, 20));
     sheathGeo.rotateX(Math.PI / 2);
-    const collarGeo = trackGeo(new THREE.TorusGeometry(poleRadius + 0.014, 0.012, 10, 20));
-    const finialGeo = trackGeo(new THREE.SphereGeometry(poleRadius + 0.024, 14, 12));
+    const endCapGeo = trackGeo(new THREE.SphereGeometry(sheathR, 16, 12));
 
     for (const sx of [-1, 1]) {
       const sheath = new THREE.Mesh(sheathGeo, poleGold);
       sheath.position.set(sx * ringX, ringY, 0);
       sheath.castShadow = true;
+      sheath.receiveShadow = true;
       g.add(sheath);
 
       for (const sz of [-1, 1]) {
-        const collar = new THREE.Mesh(collarGeo, poleGold);
-        collar.position.set(sx * ringX, ringY, sz * (poleLen / 2 - 0.06));
-        g.add(collar);
-
-        const finial = new THREE.Mesh(finialGeo, poleGold);
-        finial.position.set(sx * ringX, ringY, sz * (poleLen / 2 + 0.025));
-        finial.castShadow = true;
-        g.add(finial);
+        const cap = new THREE.Mesh(endCapGeo, poleGold);
+        cap.position.set(sx * ringX, ringY, sz * (poleLen / 2));
+        cap.castShadow = true;
+        g.add(cap);
       }
     }
 
@@ -608,7 +676,7 @@ export function createArkOfTheCovenant(
   registerPart("E25-023", polesCueGroup, []);
   registerPart("E25-024", polesCueGroup, []);
 
-  // --- E25-025: The testimony placed inside (two incised Sinai stone tablets) ---
+  // --- E25-025: The testimony placed inside (two rectangular Sinai limestone tablets, QA #4) ---
   const tabletsGroup = new THREE.Group();
   let tabletsSeatedT = 0;
   {
@@ -621,21 +689,22 @@ export function createArkOfTheCovenant(
     const sfStone = patchSacredFireMaterial(stoneMat, 0, 1.2);
     materials.push(stoneMat);
 
+    // Plain rectangular stone slabs (design-decisions.md:228 — NOT rounded medieval arches)
+    const tw = 0.50;
+    const th = 0.72;
     const tabShape = new THREE.Shape();
-    const tw = 0.48;
-    const th = 0.68;
-    tabShape.moveTo(-tw / 2, 0);
-    tabShape.lineTo(tw / 2, 0);
-    tabShape.lineTo(tw / 2, th * 0.78);
-    tabShape.absarc(0, th * 0.78, tw / 2, 0, Math.PI, false);
+    tabShape.moveTo(-tw / 2, -th / 2);
+    tabShape.lineTo(tw / 2, -th / 2);
+    tabShape.lineTo(tw / 2, th / 2);
+    tabShape.lineTo(-tw / 2, th / 2);
     tabShape.closePath();
 
     const tabGeo = trackGeo(
       new THREE.ExtrudeGeometry(tabShape, {
-        depth: 0.075,
+        depth: 0.070,
         bevelEnabled: true,
-        bevelThickness: 0.015,
-        bevelSize: 0.012,
+        bevelThickness: 0.010,
+        bevelSize: 0.008,
         bevelSegments: 2
       })
     );
@@ -644,7 +713,7 @@ export function createArkOfTheCovenant(
     for (const s of [-1, 1]) {
       const tablet = new THREE.Mesh(tabGeo, stoneMat);
       tablet.rotation.x = Math.PI / 2;
-      tablet.position.set(0, wallT + 0.16 + (s > 0 ? 0.095 : 0), s * 0.34);
+      tablet.position.set(0, wallT + 0.16 + (s > 0 ? 0.090 : 0), s * 0.36);
       tablet.castShadow = true;
       tabletsGroup.add(tablet);
     }
@@ -659,228 +728,175 @@ export function createArkOfTheCovenant(
   let mercySeatSeatedT = 0;
   const msThick = 0.09;
 
-  // --- E25-026: Mercy seat of pure gold (2.5 x 1.5 cubits) ---
+  // --- E25-026: Mercy seat of pure gold (exact 2.5 x 1.5 cubits footprint, QA #5) ---
+  let mercySeatUniforms: SacredFireUniforms | null = null;
   {
     const g = new THREE.Group();
-    const { mat: msMat, sf: sfMs } = makeGoldMat(0, 0.25, true, false);
-    const slab = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(B + 0.04, msThick, L + 0.04)), msMat);
-    slab.position.set(0, msThick / 2, 0);
-    slab.castShadow = true;
-    g.add(slab);
+    const { mat: msMat, sf: sfMs } = makeGoldMat(0, 0.25, { normalStrength: 0.28 });
+    mercySeatUniforms = sfMs;
 
-    const bevelTrim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(B + 0.09, 0.032, L + 0.09)), msMat);
-    bevelTrim.position.set(0, 0.016, 0);
-    g.add(bevelTrim);
+    // Exact 2.5 x 1.5 cubits solid hammered-gold slab with subtle chamfered top/bottom bevel within footprint
+    const bevel = 0.014;
+    const msShape = new THREE.Shape();
+    msShape.moveTo(-(B / 2 - bevel), -(L / 2 - bevel));
+    msShape.lineTo(B / 2 - bevel, -(L / 2 - bevel));
+    msShape.lineTo(B / 2 - bevel, L / 2 - bevel);
+    msShape.lineTo(-(B / 2 - bevel), L / 2 - bevel);
+    msShape.closePath();
+
+    const slabGeo = trackGeo(
+      new THREE.ExtrudeGeometry(msShape, {
+        depth: msThick - bevel * 2,
+        bevelEnabled: true,
+        bevelThickness: bevel,
+        bevelSize: bevel,
+        bevelSegments: 2
+      })
+    );
+    slabGeo.rotateX(-Math.PI / 2);
+    slabGeo.translate(0, bevel, 0);
+
+    const slab = new THREE.Mesh(slabGeo, msMat);
+    slab.castShadow = true;
+    slab.receiveShadow = true;
+    g.add(slab);
 
     mercySeatAssembly.add(g);
     registerPart("E25-026", g, [sfMs]);
   }
 
-  // --- E25-027: Hammered-gold sculpted pedestals rising from the two ends of the mercy seat ---
-  {
-    const g = new THREE.Group();
-    const { mat: cBaseMat, sf: sfCBase } = makeGoldMat(0, 0.5, false, false);
-    const step1 = trackGeo(new THREE.CylinderGeometry(0.24, 0.31, 0.10, 24));
-    const step2 = trackGeo(new THREE.CylinderGeometry(0.18, 0.24, 0.12, 24));
+  // --- E25-027..E25-031: Sculpted Hammered-Gold Cherubim (loaded from Blender GLB, cherubim-brief.md §7) ---
+  // Standing upright adult figures (~60 cm body, ~78 cm wing tops), seamlessly emerging from mercy seat
+  // with NO pedestals and NO weld rings (QA #1, #2, #3).
+  const cherubBodyGroup = new THREE.Group();
+  const cherubWingsGroup = new THREE.Group();
+  const { mat: cherubBodyMat, sf: sfCherubBody } = makeGoldMat(0.0, 1.45, {
+    normalStrength: 0.18, // Weaker hammer facets on face/body per brief §7
+    vertexColors: true
+  });
+  const { mat: cherubWingsMat, sf: sfCherubWings } = makeGoldMat(0.55, 1.85, {
+    normalStrength: 0.26, // Stronger hammered relief on 3-tier feathered wings
+    vertexColors: true
+  });
 
-    for (const sz of [-1, 1]) {
-      const p1 = new THREE.Mesh(step1, cBaseMat);
-      p1.position.set(0, msThick + 0.05, sz * (L / 2 - 0.38));
-      p1.castShadow = true;
-      g.add(p1);
+  mercySeatAssembly.add(cherubBodyGroup);
+  mercySeatAssembly.add(cherubWingsGroup);
 
-      const p2 = new THREE.Mesh(step2, cBaseMat);
-      p2.position.set(0, msThick + 0.16, sz * (L / 2 - 0.38));
-      p2.castShadow = true;
-      g.add(p2);
-    }
+  // Register E25-027 (bodies rising from mercy seat) and E25-030 (wings spread above)
+  registerPart("E25-027", cherubBodyGroup, [sfCherubBody]);
+  registerPart("E25-030", cherubWingsGroup, [sfCherubWings]);
 
-    mercySeatAssembly.add(g);
-    registerPart("E25-027", g, [sfCBase]);
-  }
+  // Cue groups for E25-028 (one on each end), E25-029 (of one piece with mercy seat), E25-031 (faces inward/down)
+  const cherubEndCue = new THREE.Group();
+  const cherubOnePieceCue = new THREE.Group();
+  const cherubFacesCue = new THREE.Group();
+  mercySeatAssembly.add(cherubEndCue, cherubOnePieceCue, cherubFacesCue);
+  registerPart("E25-028", cherubEndCue, []);
+  registerPart("E25-029", cherubOnePieceCue, []);
+  registerPart("E25-031", cherubFacesCue, []);
 
-  // --- E25-028: One cherub on each end (dignified sculpted kneeling/robed guardian silhouettes) ---
-  {
-    const g = new THREE.Group();
-    const { mat: cBodyMat, sf: sfCBody } = makeGoldMat(0.15, 1.35, false, false);
+  // Load desktop high-LOD (~13.4k tris/cherub) or mobile low-LOD (~4.2k tris/cherub) GLB
+  const cherubUrl = quality?.tier === "low" ? "./assets/models/cherub-low.glb" : "./assets/models/cherub-high.glb";
+  const gltfLoader = new GLTFLoader();
+  const cherubZ = L / 2 - 0.40; // ±0.85 cubits -> wing tips at ±0.074 -> 6.8 cm gap, zero overhang!
 
-    // Sculpted draped-robe torso with defined waist, chest, and mantle shoulders
-    const profilePts = [
-      new THREE.Vector2(0.24, 0.0),
-      new THREE.Vector2(0.21, 0.18),
-      new THREE.Vector2(0.15, 0.44),
-      new THREE.Vector2(0.18, 0.68),
-      new THREE.Vector2(0.23, 0.80),
-      new THREE.Vector2(0.16, 0.88),
-      new THREE.Vector2(0.08, 0.94)
-    ];
-    const bodyGeo = trackGeo(new THREE.LatheGeometry(profilePts, 24));
-    const shoulderGeo = trackGeo(new THREE.SphereGeometry(0.12, 16, 14));
-    const mantleGeo = trackGeo(new THREE.TorusGeometry(0.165, 0.042, 12, 24));
-    mantleGeo.rotateX(Math.PI / 2);
+  gltfLoader.load(
+    cherubUrl,
+    (gltf) => {
+      let bodyGeo: THREE.BufferGeometry | null = null;
+      let wingsGeo: THREE.BufferGeometry | null = null;
 
-    for (const sz of [-1, 1]) {
-      const zPos = sz * (L / 2 - 0.38);
-      const fig = new THREE.Group();
-      fig.position.set(0, msThick + 0.18, zPos);
-      // Slight reverent forward lean toward the mercy seat
-      fig.rotation.x = sz * 0.14;
-
-      const torso = new THREE.Mesh(bodyGeo, cBodyMat);
-      torso.scale.set(1.12, 1.0, 0.86);
-      torso.castShadow = true;
-      fig.add(torso);
-
-      const collar = new THREE.Mesh(mantleGeo, cBodyMat);
-      collar.position.set(0, 0.80, 0);
-      fig.add(collar);
-
-      for (const sx of [-1, 1]) {
-        const sh = new THREE.Mesh(shoulderGeo, cBodyMat);
-        sh.position.set(sx * 0.18, 0.78, -sz * 0.02);
-        sh.scale.set(1.1, 0.85, 0.9);
-        fig.add(sh);
-      }
-
-      g.add(fig);
-    }
-
-    mercySeatAssembly.add(g);
-    registerPart("E25-028", g, [sfCBody]);
-  }
-
-  // --- E25-029: Cherubim of one piece with the mercy seat (forged continuous gold fillet welds) ---
-  {
-    const g = new THREE.Group();
-    const { mat: weldMat, sf: sfWeld } = makeGoldMat(0, 0.35, false, false);
-    const filletGeo = trackGeo(new THREE.TorusGeometry(0.28, 0.055, 14, 28));
-    filletGeo.rotateX(Math.PI / 2);
-
-    for (const sz of [-1, 1]) {
-      const fillet = new THREE.Mesh(filletGeo, weldMat);
-      fillet.position.set(0, msThick + 0.015, sz * (L / 2 - 0.38));
-      g.add(fillet);
-    }
-
-    mercySeatAssembly.add(g);
-    registerPart("E25-029", g, [sfWeld]);
-  }
-
-  // --- E25-030: Multi-tiered sculpted golden wings spread upward & forward, overshadowing the mercy seat ---
-  {
-    const g = new THREE.Group();
-    const { mat: wingMat, sf: sfWing } = makeGoldMat(0.6, 2.3, true, false);
-
-    // 7 overlapping sculpted primary & secondary feathers fanned gracefully per wing!
-    const featherGeos = [
-      trackGeo(buildFeatherBladeGeometry(1.06, 0.115)),
-      trackGeo(buildFeatherBladeGeometry(0.96, 0.110)),
-      trackGeo(buildFeatherBladeGeometry(0.84, 0.105)),
-      trackGeo(buildFeatherBladeGeometry(0.72, 0.100)),
-      trackGeo(buildFeatherBladeGeometry(0.58, 0.095)),
-      trackGeo(buildFeatherBladeGeometry(0.45, 0.088)),
-      trackGeo(buildFeatherBladeGeometry(0.34, 0.080))
-    ];
-
-    for (const sz of [-1, 1]) {
-      const zBase = sz * (L / 2 - 0.38);
-      for (const sx of [-1, 1]) {
-        const wingPivot = new THREE.Group();
-        wingPivot.position.set(sx * 0.16, msThick + 0.92, zBase - sz * 0.04);
-        // Orient wings sweeping upward and inward toward the center (-sz), slightly cupped outward (+sx)
-        wingPivot.rotation.y = sz > 0 ? Math.PI / 2 - sx * 0.20 : -Math.PI / 2 + sx * 0.20;
-
-        for (let f = 0; f < featherGeos.length; f++) {
-          const blade = new THREE.Mesh(featherGeos[f]!, wingMat);
-          const pitch = 0.62 - f * 0.115; // Upper primary feathers arch high, lower coverts fan below
-          blade.rotation.z = pitch;
-          blade.rotation.y = sx * (0.04 + f * 0.025);
-          blade.position.set(0, -f * 0.025, sx * f * 0.008);
-          blade.castShadow = true;
-          wingPivot.add(blade);
+      gltf.scene.traverse((child) => {
+        if ((child as THREE.Mesh).isMesh) {
+          const m = child as THREE.Mesh;
+          if (m.name.includes("Body") || m.name.includes("Robe")) {
+            bodyGeo = m.geometry;
+          } else if (m.name.includes("Wing")) {
+            wingsGeo = m.geometry;
+          }
         }
+      });
 
-        g.add(wingPivot);
+      if (bodyGeo) {
+        geometries.push(bodyGeo);
+        for (const sz of [1, -1]) {
+          const mesh = new THREE.Mesh(bodyGeo, cherubBodyMat);
+          mesh.position.set(0, msThick, sz * cherubZ);
+          // At +Z end (sz=1): faces -Z (rotation.y = 0). At -Z end (sz=-1): faces +Z (rotation.y = PI).
+          mesh.rotation.y = sz > 0 ? 0 : Math.PI;
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          mesh.userData["itemId"] = "E25-027";
+          cherubBodyGroup.add(mesh);
+        }
       }
+
+      if (wingsGeo) {
+        geometries.push(wingsGeo);
+        for (const sz of [1, -1]) {
+          const mesh = new THREE.Mesh(wingsGeo, cherubWingsMat);
+          mesh.position.set(0, msThick, sz * cherubZ);
+          mesh.rotation.y = sz > 0 ? 0 : Math.PI;
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          mesh.userData["itemId"] = "E25-030";
+          cherubWingsGroup.add(mesh);
+        }
+      }
+    },
+    undefined,
+    (err) => {
+      console.error("Failed to load cherubim GLB:", cherubUrl, err);
     }
+  );
 
-    mercySeatAssembly.add(g);
-    registerPart("E25-030", g, [sfWing]);
-  }
-
-  // --- E25-031: Cherubim faces toward each other and bowed toward the mercy seat ---
-  {
-    const g = new THREE.Group();
-    const { mat: headMat, sf: sfHead } = makeGoldMat(0.95, 1.55, true, false);
-    const headGeo = trackGeo(new THREE.SphereGeometry(0.115, 20, 18));
-    const diademGeo = trackGeo(new THREE.TorusGeometry(0.112, 0.018, 10, 24));
-    diademGeo.rotateX(Math.PI / 2);
-
-    for (const sz of [-1, 1]) {
-      const headPivot = new THREE.Group();
-      headPivot.position.set(0, msThick + 1.18, sz * (L / 2 - 0.44));
-      headPivot.rotation.x = sz * 0.52; // Bowed reverently toward the mercy seat
-
-      const head = new THREE.Mesh(headGeo, headMat);
-      head.scale.set(0.86, 1.14, 0.94);
-      head.castShadow = true;
-      headPivot.add(head);
-
-      const diadem = new THREE.Mesh(diademGeo, headMat);
-      diadem.position.set(0, 0.045, 0);
-      headPivot.add(diadem);
-
-      g.add(headPivot);
-    }
-
-    mercySeatAssembly.add(g);
-    registerPart("E25-031", g, [sfHead]);
-  }
-
+  // --- E25-032: Mercy seat put on top of the ark (assembly cue) ---
   const seatCueGroup = new THREE.Group();
-  mercySeatAssembly.add(seatCueGroup);
+  cubitPivot.add(seatCueGroup);
   registerPart("E25-032", seatCueGroup, []);
 
-  // --- E25-033: Soft reverent radiance between the cherubim (Exod 25:22 — strictly NO figure!) ---
-  const radianceGroup = new THREE.Group();
-  const shekinahLight = new THREE.PointLight(0xffe29c, 0, 14, 1.5);
-  shekinahLight.position.set(0, msThick + 1.05, 0);
-  radianceGroup.add(shekinahLight);
+  // --- E25-033: "There I will meet with you... from between the two cherubim" ---
+  // Abstract golden-white radiance ONLY — strictly NO figure (Deut 4:15-16; cherubim-brief.md §5).
+  const shekinahGroup = new THREE.Group();
+  const shekinahLight = new THREE.PointLight(0xffe096, 0, 5.2, 1.5);
+  shekinahLight.position.set(0, msThick + 0.96, 0);
+  shekinahGroup.add(shekinahLight);
 
   const glowSpriteMat = new THREE.SpriteMaterial({
     map: glowTex,
-    color: 0xffebb8,
+    color: 0xfff0c4,
     transparent: true,
     opacity: 0,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
   });
   materials.push(glowSpriteMat);
 
   const innerGlow = new THREE.Sprite(glowSpriteMat);
-  innerGlow.position.set(0, msThick + 1.02, 0);
-  innerGlow.scale.set(0.88, 0.88, 1);
-  radianceGroup.add(innerGlow);
+  innerGlow.position.set(0, msThick + 0.94, 0);
+  innerGlow.scale.set(0.95, 0.95, 1);
+  shekinahGroup.add(innerGlow);
 
   const outerGlowMat = new THREE.SpriteMaterial({
     map: glowTex,
-    color: 0xffc660,
+    color: 0xffc864,
     transparent: true,
     opacity: 0,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
   });
   materials.push(outerGlowMat);
 
   const outerGlow = new THREE.Sprite(outerGlowMat);
-  outerGlow.position.set(0, msThick + 1.08, 0);
-  outerGlow.scale.set(1.75, 1.38, 1);
-  radianceGroup.add(outerGlow);
+  outerGlow.position.set(0, msThick + 0.98, 0);
+  outerGlow.scale.set(1.75, 1.45, 1);
+  shekinahGroup.add(outerGlow);
 
-  mercySeatAssembly.add(radianceGroup);
-  registerPart("E25-033", radianceGroup, []);
+  mercySeatAssembly.add(shekinahGroup);
+  registerPart("E25-033", shekinahGroup, []);
 
-  let currentRevealed = new Set<string>();
+  // Live animation state
+  let currentRevealed: ReadonlySet<string> = new Set();
   let activeId: string | null = null;
   let hoveredId: string | null = null;
   let highlightAllFlag = false;
@@ -890,84 +906,80 @@ export function createArkOfTheCovenant(
     group: root,
 
     getItemBoundingBox(itemId: string): THREE.Box3 | null {
-      const part = parts.get(itemId);
-      if (!part) return null;
-      root.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(part.group);
+      const p = parts.get(itemId);
+      if (!p) return null;
+      const box = new THREE.Box3().setFromObject(p.group);
       if (box.isEmpty()) {
-        const c = new THREE.Vector3(arkX, groundY + 0.65, arkZ);
-        box.setFromCenterAndSize(c, new THREE.Vector3(0.9, 0.8, 1.3));
+        return new THREE.Box3().setFromObject(cubitPivot);
       }
       return box;
     },
 
     setCubitStandard(standard: CubitStandard): void {
-      cubitPivot.scale.setScalar(CUBIT_SPECS[standard].meters);
+      const s = CUBIT_SPECS[standard].meters;
+      cubitPivot.scale.setScalar(s);
     },
 
-    syncState({
-      revealedIds,
-      activeItemId,
-      hoveredItemId,
-      highlightAll,
-      newlyRevealedId
-    }): void {
-      currentRevealed = new Set(revealedIds);
+    syncState({ revealedIds, activeItemId, hoveredItemId, highlightAll, newlyRevealedId }): void {
+      currentRevealed = revealedIds;
       activeId = activeItemId;
       hoveredId = hoveredItemId;
       highlightAllFlag = highlightAll;
 
       for (const [id, part] of parts.entries()) {
-        const shouldShow = currentRevealed.has(id);
+        const shouldShow = revealedIds.has(id);
         part.targetReveal = shouldShow ? 1 : 0;
-        if (shouldShow) {
+        if (shouldShow && newlyRevealedId === id) {
+          part.revealProgress = 0.02;
+          part.group.visible = true;
+        } else if (shouldShow && part.revealProgress === 0) {
+          part.revealProgress = 1;
           part.group.visible = true;
         }
       }
 
-      if (
-        newlyRevealedId === "E25-018" ||
-        newlyRevealedId === "E25-025" ||
-        activeItemId === "E25-018" ||
-        activeItemId === "E25-025"
-      ) {
-        cutawayTimer = 3.8;
+      if (newlyRevealedId === "E25-018" || newlyRevealedId === "E25-025") {
+        cutawayTimer = 4.5;
       }
     },
 
     update(dtSec: number, elapsedSec: number): void {
+      // Fade in ground contact shadow once the chest is revealed
+      const chestPart = parts.get("E25-016");
+      const shadowTarget = chestPart && chestPart.targetReveal > 0 ? 0.72 : 0.0;
+      contactShadowMat.opacity = THREE.MathUtils.lerp(contactShadowMat.opacity, shadowTarget, Math.min(1, dtSec * 4));
+
       for (const [id, part] of parts.entries()) {
-        const speed = part.targetReveal > part.revealProgress ? 1 / 1.35 : 1 / 0.45;
+        const speed = part.targetReveal > part.revealProgress ? 0.85 : 1.8;
         if (part.revealProgress < part.targetReveal) {
           part.revealProgress = Math.min(part.targetReveal, part.revealProgress + dtSec * speed);
         } else if (part.revealProgress > part.targetReveal) {
           part.revealProgress = Math.max(part.targetReveal, part.revealProgress - dtSec * speed);
-          if (part.revealProgress <= 0.001) {
-            part.group.visible = false;
-          }
         }
 
-        const isSelected = id === activeId || (activeId === "E25-016" && highlightAllFlag && currentRevealed.has(id));
-        const isHovered = id === hoveredId;
-        const hiTarget = isHovered
-          ? 1.15
-          : isSelected
-            ? highlightAllFlag
-              ? 0.95
-              : 0.30
-            : highlightAllFlag && currentRevealed.has(id)
-              ? 0.55
-              : 0.0;
+        part.group.visible = part.revealProgress > 0.005;
+
+        // Differentiate active/hovered (crisp 1.0 rim) from highlightAll (gentle 0.35 rim that preserves gold color, QA #10)
+        const isDirectlyFocused = id === activeId || id === hoveredId;
+        const hiTarget = isDirectlyFocused ? 1.0 : highlightAllFlag && part.revealProgress > 0.5 ? 0.35 : 0.0;
 
         for (const sf of part.uniforms) {
           sf.uReveal.value = part.revealProgress;
           sf.uTime.value = elapsedSec;
-          sf.uHighlight.value = THREE.MathUtils.lerp(sf.uHighlight.value, hiTarget, Math.min(1, dtSec * 10));
+          sf.uHighlight.value = THREE.MathUtils.lerp(sf.uHighlight.value, hiTarget, Math.min(1, dtSec * 8));
         }
       }
 
+      // Cue highlights for text-emphasis steps without adding unstated geometry
       if (polesGoldUniforms && activeId === "E25-024") {
-        polesGoldUniforms.uHighlight.value = 0.75 + 0.25 * Math.sin(elapsedSec * 5.0);
+        polesGoldUniforms.uHighlight.value = 0.75 + 0.25 * Math.sin(elapsedSec * 4.5);
+      }
+      if (activeId === "E25-028" || activeId === "E25-031") {
+        sfCherubBody.uHighlight.value = 0.68 + 0.20 * Math.sin(elapsedSec * 4.0);
+      }
+      if (activeId === "E25-029" && mercySeatUniforms) {
+        sfCherubBody.uHighlight.value = 0.55;
+        mercySeatUniforms.uHighlight.value = 0.55;
       }
 
       if (cutawayTimer > 0) {
@@ -991,13 +1003,14 @@ export function createArkOfTheCovenant(
       mercySeatSeatedT = THREE.MathUtils.lerp(mercySeatSeatedT, msTarget, Math.min(1, dtSec * 3.0));
       mercySeatAssembly.position.y = H + THREE.MathUtils.lerp(0.55, 0, mercySeatSeatedT);
 
+      // Abstract golden-white radiance for Exodus 25:22 (clearly visible between cherubim, zero figure)
       const v22Part = parts.get("E25-033");
       const radLevel = v22Part ? v22Part.revealProgress : 0;
       const breathe = 0.88 + 0.12 * Math.sin(elapsedSec * 1.9);
-      shekinahLight.intensity = radLevel * 3.4 * breathe;
-      glowSpriteMat.opacity = radLevel * 0.75 * breathe;
-      outerGlowMat.opacity = radLevel * 0.40 * breathe;
-      innerGlow.scale.setScalar(0.84 + 0.14 * breathe);
+      shekinahLight.intensity = radLevel * 5.2 * breathe;
+      glowSpriteMat.opacity = radLevel * 0.88 * breathe;
+      outerGlowMat.opacity = radLevel * 0.48 * breathe;
+      innerGlow.scale.set(0.88 + 0.12 * breathe, 0.88 + 0.12 * breathe, 1);
     },
 
     dispose(): void {
@@ -1007,6 +1020,7 @@ export function createArkOfTheCovenant(
       acaciaTex.dispose();
       tabletTex.dispose();
       glowTex.dispose();
+      shadowTex.dispose();
     }
   };
 }

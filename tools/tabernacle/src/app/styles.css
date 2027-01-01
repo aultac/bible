@@ -1248,21 +1248,33 @@ button {
     display: none;
   }
   .hud-bottombar {
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
-    gap: 6px;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    gap: 5px;
+    z-index: 30;
+  }
+  .hud-bottombar .pill-btn {
+    padding: 5px 9px;
+    font-size: 11px;
   }
   .preset-strip {
     max-width: 100%;
     overflow-x: auto;
+    padding: 3px;
+  }
+  .preset-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+    white-space: nowrap;
   }
   .item-panel {
     left: 10px;
     right: 10px;
-    bottom: 62px;
+    bottom: 114px;
     top: auto;
     width: auto;
-    max-height: 45vh;
+    max-height: 36vh;
+    z-index: 25;
   }
 }

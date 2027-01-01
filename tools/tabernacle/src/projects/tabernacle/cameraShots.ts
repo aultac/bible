@@ -73,16 +73,24 @@ export function resolveItemCameraShot(
           fov: 36
         }
       };
+    case "E25-031": // Faces toward each other & toward the mercy seat (closer sculptural portrait)
+      return {
+        isInterior: true,
+        cameraPose: {
+          position: [arkX + 1.65, ay + 1.42, arkZ + 0.62],
+          target: [arkX, ay + 1.22, arkZ],
+          fov: 34
+        }
+      };
     case "E25-030": // Wings spread out above
-    case "E25-031": // Faces toward each other & mercy seat
     case "E25-032": // Mercy seat put on top of ark
     case "E25-033": // "There I will meet with you..." soft radiance between cherubim
       return {
         isInterior: true,
         cameraPose: {
-          position: [arkX + 2.30, ay + 1.28, arkZ + 1.40],
-          target: [arkX, ay + 0.78, arkZ],
-          fov: 36
+          position: [arkX + 2.85, ay + 1.52, arkZ + 1.65],
+          target: [arkX, ay + 0.85, arkZ],
+          fov: 38
         }
       };
   }

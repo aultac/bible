@@ -1,4 +1,4 @@
-export type CubitStandard = "common-18in" | "royal-20.7in";
+export type CubitStandard = "common-18in" | "royal-20.6in";
 
 export interface CubitSpec {
   readonly id: CubitStandard;
@@ -16,15 +16,15 @@ export const CUBIT_SPECS: Readonly<Record<CubitStandard, CubitSpec>> = {
     shortLabel: "18 in",
     meters: 0.4572,
     inches: 18,
-    note: "ESV footnote default (~18 inches / 45 centimeters)"
+    note: "ESV footnote default (~18 inches / 45.7 centimeters)"
   },
-  "royal-20.7in": {
-    id: "royal-20.7in",
-    label: "Royal Cubit (20.7 in / 52.5 cm)",
-    shortLabel: "Royal 20.7 in",
-    meters: 0.525,
-    inches: 20.67,
-    note: "Egyptian/Ezekiel royal cubit (~7 handbreadths / 52.5 cm)"
+  "royal-20.6in": {
+    id: "royal-20.6in",
+    label: "Royal Cubit (20.6 in / 52.3 cm)",
+    shortLabel: "Royal 20.6 in",
+    meters: 0.52324,
+    inches: 20.6,
+    note: "Egyptian/Ezekiel royal cubit (~7 handbreadths / 20.6 in / 52.3 cm)"
   }
 };
 

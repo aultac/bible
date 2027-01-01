@@ -106,9 +106,9 @@ describe("Tabernacle 232-item catalog, meter validation & camera shots", () => {
     }
   });
 
-  it("computes accurate cubit conversions for Common (18 in) and Royal (20.7 in) standards", () => {
+  it("computes accurate cubit conversions for Common (18 in) and Royal (20.6 in) standards", () => {
     expect(cubitsToMeters(2.5, "common-18in")).toBeCloseTo(1.143, 3);
     expect(cubitsToMeters(1.5, "common-18in")).toBeCloseTo(0.6858, 3);
-    expect(cubitsToMeters(2.5, "royal-20.7in")).toBeCloseTo(1.3125, 3);
+    expect(cubitsToMeters(2.5, "royal-20.6in")).toBeCloseTo(1.3081, 3);
   });
 });
