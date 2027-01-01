@@ -4,8 +4,10 @@ import { createItemRegistry, type ItemRegistry } from "./itemRegistry.ts";
 import { createPostProcessing } from "./postProcessing.ts";
 import { detectQualityProfile } from "./quality.ts";
 import { createRevealSystem, type RevealSystem } from "./revealSystem.ts";
+import { loadSinaiDem } from "./sinaiDem.ts";
 import { createSinaiEnvironment } from "./sinaiTerrain.ts";
 import { createSinaiAtmosphere } from "./skyAtmosphere.ts";
+import { createSummitCloud } from "./summitCloud.ts";
 import type { CameraPose, ProjectDefinition, QualityProfile } from "./types.ts";
 
 export interface EngineInstance {
@@ -19,13 +21,15 @@ export interface EngineInstance {
   readonly stepPrevItem: () => void;
   readonly flyToPreset: (presetId: string) => void;
   readonly jumpToPose: (pose: CameraPose) => void;
+  readonly toggleSummitGlow: () => boolean;
+  readonly isSummitGlowEnabled: () => boolean;
   readonly dispose: () => void;
 }
 
-export function createEngine(
+export async function createEngine(
   container: HTMLElement,
   initialProject: ProjectDefinition
-): EngineInstance {
+): Promise<EngineInstance> {
   const width = Math.max(container.clientWidth, window.innerWidth || 1280);
   const height = Math.max(container.clientHeight, window.innerHeight || 720);
 
@@ -37,15 +41,13 @@ export function createEngine(
     userAgent: navigator.userAgent
   });
 
-  // WebGL2 renderer chosen for universal desktop/mobile reliability, PBR + PMREM sky IBL,
-  // soft shadows, AgX tone mapping, and EffectComposer bloom.
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
     powerPreference: "high-performance",
     preserveDrawingBuffer: true
   });
   renderer.setPixelRatio(quality.pixelRatio);
-  renderer.setClearColor(0xd8bc98, 1);
+  renderer.setClearColor(0xc4cdd8, 1);
   renderer.setSize(width, height);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -57,16 +59,21 @@ export function createEngine(
   const scene = new THREE.Scene();
   const initialSceneDef = initialProject.scenes[0]!;
   const camera = new THREE.PerspectiveCamera(
-    initialSceneDef.defaultPose.fov ?? 48,
+    initialSceneDef.defaultPose.fov ?? 45,
     width / height,
-    0.35,
-    14000
+    0.5,
+    18000
   );
 
-  const sinai = createSinaiEnvironment(quality);
+  const atmosphere = createSinaiAtmosphere(scene, renderer, quality);
+  const dem = await loadSinaiDem("./");
+  const sinai = await createSinaiEnvironment(quality, dem, atmosphere.sunDirection);
   scene.add(sinai.group);
 
-  const atmosphere = createSinaiAtmosphere(scene, renderer, quality);
+  // Volumetric-looking cloud resting on the summit of Ras es-Safsafeh / Jebel Musa (Exod 24:15–18)
+  const summitCloud = createSummitCloud([1155, 435, 1340], atmosphere.sunDirection);
+  scene.add(summitCloud.group);
+
   const postProcessing = createPostProcessing(renderer, scene, camera, width, height, quality);
   const cameraController = createCameraController(
     camera,
@@ -79,7 +86,6 @@ export function createEngine(
   const itemRegistry = createItemRegistry(initialProject.items);
   const revealSystem = createRevealSystem();
 
-  // Raycast picking stub wired for Milestone 002+ tagged Tabernacle meshes
   const raycaster = new THREE.Raycaster();
   const pointerNdc = new THREE.Vector2();
   const taggedMeshesGroup = new THREE.Group();
@@ -144,6 +150,7 @@ export function createEngine(
 
     cameraController.update(dtSec, elapsedSec);
     atmosphere.update(elapsedSec);
+    summitCloud.update(elapsedSec);
     revealSystem.update(elapsedSec);
     postProcessing.render();
   }
@@ -209,6 +216,14 @@ export function createEngine(
       cameraController.jumpToPose(pose);
     },
 
+    toggleSummitGlow(): boolean {
+      const next = !summitCloud.isGloryGlowEnabled();
+      summitCloud.setGloryGlow(next);
+      return next;
+    },
+
+    isSummitGlowEnabled: () => summitCloud.isGloryGlowEnabled(),
+
     dispose(): void {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", onResize);
@@ -216,6 +231,7 @@ export function createEngine(
       renderer.domElement.removeEventListener("click", onCanvasClick);
       cameraController.dispose();
       postProcessing.dispose();
+      summitCloud.dispose();
       atmosphere.dispose();
       sinai.dispose();
       renderer.dispose();

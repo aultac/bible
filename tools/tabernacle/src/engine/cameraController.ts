@@ -121,10 +121,10 @@ export function createCameraController(
     if (camera.position.y < floor) {
       camera.position.y = floor;
     }
-    // Keep within scenic valley bounds
-    camera.position.x = THREE.MathUtils.clamp(camera.position.x, -850, 850);
-    camera.position.z = THREE.MathUtils.clamp(camera.position.z, -850, 850);
-    camera.position.y = Math.min(camera.position.y, 460);
+    // Keep within scenic 6.6 km Sinai valley bounds
+    camera.position.x = THREE.MathUtils.clamp(camera.position.x, -2400, 2400);
+    camera.position.z = THREE.MathUtils.clamp(camera.position.z, -2400, 2400);
+    camera.position.y = Math.min(camera.position.y, 950);
   }
 
   // --- Desktop & Mobile Input Handlers ---
@@ -316,13 +316,13 @@ export function createCameraController(
       if (chooserDrift) {
         // Serene, slow cinematic drift across the Plain of Assembly toward Mount Sinai
         const angle = Math.sin(elapsedSec * 0.065) * 0.24;
-        const x = Math.sin(angle) * 155 + 18;
-        const z = Math.cos(angle) * 165 + 48;
-        const y = 22 + Math.sin(elapsedSec * 0.11) * 3.0;
+        const x = -220 + Math.sin(angle) * 85;
+        const z = -240 + Math.cos(angle) * 70;
+        const y = 24 + Math.sin(elapsedSec * 0.11) * 4.0;
         applyPose({
           position: [x, y, z],
-          target: [-15, 86, -460],
-          fov: 48
+          target: [1125, 255, 1297],
+          fov: 45
         });
         return;
       }

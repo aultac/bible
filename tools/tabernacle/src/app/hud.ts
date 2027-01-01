@@ -138,8 +138,21 @@ export function createSceneHud(
   hint.className = "control-hint";
   hint.textContent = "WASD + Drag: Fly · ↓/↑: Step Items · H: Highlight · M: Auto/Manual";
 
+  const glowBtn = document.createElement("button");
+  glowBtn.type = "button";
+  glowBtn.className = "btn-ghost";
+  glowBtn.setAttribute("data-action", "toggle-summit-glow");
+  glowBtn.textContent = "Cloud Glow: Off";
+  glowBtn.title = "Optional restrained fiery glow inside the summit cloud (Exod 24:17)";
+  glowBtn.addEventListener("click", () => {
+    const on = engine.toggleSummitGlow();
+    glowBtn.textContent = on ? "Cloud Glow: On" : "Cloud Glow: Off";
+    glowBtn.classList.toggle("active", on);
+  });
+
   controls.appendChild(modeBtn);
   controls.appendChild(highlightBtn);
+  controls.appendChild(glowBtn);
   controls.appendChild(presetStrip);
   controls.appendChild(hint);
   bottomBar.appendChild(controls);

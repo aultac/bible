@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 const ALLOWED_PREFIX = "tools/tabernacle/";
 
 function runGit(args: readonly string[]): string {
-  return execFileSync("git", args, { encoding: "utf8" }).trim();
+  return execFileSync("git", args, { encoding: "utf8" }).replace(/\r?\n$/, "");
 }
 
 function resolveBaseRef(): string {

@@ -28,7 +28,7 @@ export function createAboutModal(): AboutModalController {
     '  </div>',
     '  <div class="modal-section">',
     '    <h3>Assets, Rendering &amp; Scripture Notice</h3>',
-    '    <p>All terrain elevation, Precambrian granite coloration, wind-rippled sand normal maps, boulders, and desert atmosphere are procedurally generated in real time using Three.js (WebGL2 with AgX tone mapping and physically-based Rayleigh/Mie sky lighting)—requiring zero third-party copyrighted 3D assets.</p>',
+    '    <p>Topography uses real 30 m satellite elevation data of the traditional Mount Sinai region (Plain of er-Raha, Ras es-Safsafeh, and Jebel Musa) from <strong>Copernicus DEM GLO-30</strong> (© DLR / Airbus / ESA, Copernicus DEM Public License), enhanced with procedural fractured granite micro-relief and <strong>CC0 1.0</strong> triplanar PBR textures from <a href="https://polyhaven.com/textures" target="_blank" rel="noopener noreferrer">Poly Haven</a> (<em>cliff_side</em> &amp; <em>gravelly_sand</em>). Note: the biblical text does not identify this modern location.</p>',
     '    <p style="margin-top:8px;font-size:12px;color:var(--text-muted);">Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</p>',
     '  </div>',
     '</div>'

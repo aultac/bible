@@ -4,15 +4,15 @@
 
 - `exodus-25-28.esv.txt` — Exodus chapters 25–28 (Offerings, Ark, Table, Lampstand, Tabernacle Curtains & Frames, Bronze Altar & Courtyard, Priestly Garments)
 - `exodus-30.esv.txt` — Exodus chapter 30 (Altar of Incense, Census Silver, Bronze Basin, Anointing Oil, Incense)
+- `verses.jsonl` — 179 verse-split records (Exodus 25: 40, 26: 37, 27: 21, 28: 43, 30: 38), verified as exact substrings that reconstruct both verbatim files minus section headings.
+- `items.md` — 232 individual construction items and design features extracted by BibleResearchTheologian (37 flagged pending Aaron’s decision).
 
 *(Exodus 29 is intentionally skipped because it focuses primarily on performing the ordination sacrifices rather than construction and garments.)*
 
-## Provenance & Editorial Policy
+## Provenance & Verification
 
-- **Source:** English Standard Version (ESV), as pasted by Aaron on **2027-01-01**.
-- **Verbatim Policy:** Both files are kept **byte-for-byte verbatim** as the canonical reference for both the visualization developer and BibleResearchTheologian. Do not edit these files.
-- **Correction Log:** One copy-paste correction was applied to `exodus-25-28.esv.txt` at Exodus 28:36 (restoring the opening single quote before `‘Holy to the LORD.’`).
-- **Formatting Note:** The pasted text includes section headings but no verse numbers or chapter markers. A separate verse-annotated file will be added in a later milestone (verse-split data from BibleResearchTheologian, verified against these verbatim files).
+- **Source:** English Standard Version (ESV), pasted by Aaron on **2027-01-01** and **verified word-for-word against esv.org on 2027-01-01** (including curly apostrophes, `LORD’s`, the Exodus 30:1 opening quote, and headings *Contributions for the Sanctuary* and *The Altar of Incense*).
+- **Verbatim Policy:** Both `.esv.txt` files are kept byte-for-byte verbatim as the canonical reference. Automated integrity checks run in Vitest (`src/tests/versesIntegrity.test.ts`).
 
 ## Copyright Notice
 

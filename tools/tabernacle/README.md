@@ -54,3 +54,11 @@ Milestone 001 uses **Three.js `WebGLRenderer` (WebGL2)** rather than experimenta
 
 - Feature branches follow `feature/tabernacle-XXX-name` (e.g. `feature/tabernacle-001-scaffold`).
 - Every test run (`yarn test`) and pre-merge check (`yarn verify`) runs `scripts/check-scope.ts`, which fails if any committed or uncommitted file path falls outside `tools/tabernacle/`.
+
+## Theological & Visual Research
+
+- `research/scene-brief.md` — Opening scene geography (er-Raha, Ras es-Safsafeh, Jebel Musa), granite & alluvium color swatches, vegetation, golden-hour lighting, and summit cloud (Exod 24:15–18)
+- `research/materials.md` — Material and metallurgical reference notes for Exodus 25–28, 30
+- `research/prior-art.md` — Survey of prior biblical Tabernacle visualizations
+- `texts/verses.jsonl` & `texts/items.md` — 179 verified ESV verses and 232 extracted teaching items (verified word-for-word against esv.org on 2027-01-01)
+- `public/assets/ASSETS_LICENSE.md` — Attribution and licenses for Copernicus DEM GLO-30 topography and Poly Haven CC0 PBR textures

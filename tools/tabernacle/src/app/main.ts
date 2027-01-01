@@ -14,6 +14,7 @@ interface DebugBridge {
   readonly closeAbout: () => void;
   readonly jumpToPose: (pose: CameraPose) => void;
   readonly jumpToPreset: (presetId: string) => void;
+  readonly toggleSummitGlow: () => boolean;
 }
 
 declare global {
@@ -22,7 +23,7 @@ declare global {
   }
 }
 
-function bootstrap(): void {
+async function bootstrap(): Promise<void> {
   const viewportRoot = document.getElementById("viewport-root");
   const uiRoot = document.getElementById("ui-root");
   if (!viewportRoot || !uiRoot) {
@@ -34,7 +35,7 @@ function bootstrap(): void {
     ...futureProjectPlaceholders
   ];
 
-  const engine = createEngine(viewportRoot, tabernacleProject);
+  const engine = await createEngine(viewportRoot, tabernacleProject);
   const aboutModal = createAboutModal();
 
   let inScene = false;
@@ -105,8 +106,9 @@ function bootstrap(): void {
       if (preset) {
         engine.jumpToPose(preset.cameraPose);
       }
-    }
+    },
+    toggleSummitGlow: () => engine.toggleSummitGlow()
   };
 }
 
-bootstrap();
+void bootstrap();

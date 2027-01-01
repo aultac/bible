@@ -2,18 +2,18 @@ import { describe, expect, it } from "vitest";
 import { createItemRegistry } from "../engine/itemRegistry.ts";
 import { detectQualityProfile } from "../engine/quality.ts";
 import { createRevealSystem } from "../engine/revealSystem.ts";
-import { sampleSinaiHeight } from "../engine/sinaiTerrain.ts";
+import { sampleFallbackSinaiHeight } from "../engine/sinaiDem.ts";
 import { tabernacleProject } from "../projects/tabernacle/project.ts";
 
 describe("Tabernacle project model & engine core", () => {
-  it("keeps the central Tabernacle plain flat and rises dramatically at Mount Sinai (-Z)", () => {
-    const center = sampleSinaiHeight(0, 0);
-    const plainEdge = sampleSinaiHeight(30, 20);
-    const peak = sampleSinaiHeight(-30, -560);
+  it("keeps the central er-Raha Tabernacle plain flat and rises dramatically at Ras es-Safsafeh", () => {
+    const center = sampleFallbackSinaiHeight(0, 0);
+    const plainEdge = sampleFallbackSinaiHeight(30, 20);
+    const peak = sampleFallbackSinaiHeight(1125, 1297);
 
     expect(Math.abs(center)).toBeLessThan(2);
     expect(Math.abs(plainEdge)).toBeLessThan(3);
-    expect(peak).toBeGreaterThan(220);
+    expect(peak).toBeGreaterThan(250);
   });
 
   it("steps forward and backward cleanly through ordered teaching items", () => {

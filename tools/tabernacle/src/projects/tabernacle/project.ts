@@ -11,53 +11,53 @@ export const tabernacleProject: ProjectDefinition = {
   scenes: [
     {
       id: "sinai-plain",
-      title: "Plain of Assembly before Mount Sinai",
-      subtitle: "Exodus 19–25 · Southern Sinai Granite Massif",
+      title: "Traditional setting: er-Raha & Ras es-Safsafeh (Jebel Musa)",
+      subtitle: "Exodus 19–25 · Copernicus GLO-30 Topography",
       environment: "sinai-desert",
       defaultPose: {
-        position: [26, 16, 168],
-        target: [-15, 76, -460],
-        fov: 48
+        position: [-210, 18, -230],
+        target: [1125, 245, 1297],
+        fov: 45
       },
       presets: [
         {
           id: "plain-overview",
-          label: "Sinai Overview",
-          description: "Wide view across the empty Tabernacle plain toward Mount Sinai",
+          label: "er-Raha Overview",
+          description: "View across the Plain of er-Raha southeast toward Ras es-Safsafeh and Jebel Musa",
           cameraPose: {
-            position: [26, 16, 168],
-            target: [-15, 76, -460],
-            fov: 48
+            position: [-210, 18, -230],
+            target: [1125, 245, 1297],
+            fov: 45
           }
         },
         {
           id: "massif-vista",
-          label: "Mount Sinai Peaks",
-          description: "Elevated vista showcasing the rose-and-grey Precambrian granite massif",
+          label: "Ras es-Safsafeh Cliff",
+          description: "Closer look at the fractured granite cliff face and summit cloud (Exod 24:15–18)",
           cameraPose: {
-            position: [-120, 62, 125],
-            target: [-20, 108, -490],
-            fov: 46
+            position: [260, 58, 320],
+            target: [1125, 315, 1297],
+            fov: 44
           }
         },
         {
           id: "tabernacle-site",
           label: "Tabernacle Site",
-          description: "Low-angle ground view across the open sandy plain where the courtyard will rise",
+          description: "Ground-level view across the open sandy-gravel court site on the plain",
           cameraPose: {
-            position: [64, 6.5, 26],
-            target: [-14, 18, -190],
-            fov: 50
+            position: [-74, 5.2, -56],
+            target: [980, 195, 1150],
+            fov: 48
           }
         },
         {
-          id: "eastern-approach",
-          label: "Eastern Approach",
-          description: "Looking westward along the future courtyard entrance axis",
+          id: "valley-vista",
+          label: "High Valley Vista",
+          description: "Elevated panorama showing er-Raha, Ras es-Safsafeh, and Jebel Musa behind",
           cameraPose: {
-            position: [108, 14, 12],
-            target: [-120, 26, -85],
-            fov: 48
+            position: [-640, 235, -690],
+            target: [1080, 210, 1280],
+            fov: 46
           }
         }
       ]
