@@ -8,6 +8,7 @@ export interface SceneHud {
   readonly show: () => void;
   readonly hide: () => void;
   readonly openMeterLegend: () => void;
+  readonly syncCubitLabel: () => void;
   readonly dispose: () => void;
 }
 
@@ -435,6 +436,7 @@ export function createSceneHud(
     show: () => root.classList.remove("hidden"),
     hide: () => root.classList.add("hidden"),
     openMeterLegend: () => legendOverlay.open(),
+    syncCubitLabel,
     dispose: () => {
       unsubscribeItems();
       unsubscribeMode();
