@@ -354,6 +354,7 @@ export function createArkOfTheCovenant(
       readonly roughnessScale?: number;
       readonly transparent?: boolean;
       readonly vertexColors?: boolean;
+      readonly envMapIntensity?: number;
     }
   ): {
     mat: THREE.MeshStandardMaterial;
@@ -370,7 +371,7 @@ export function createArkOfTheCovenant(
       normalMap: ns > 0.01 ? goldTex.normalMap : null,
       normalScale: new THREE.Vector2(ns, ns),
       roughnessMap: goldTex.roughnessMap,
-      envMapIntensity: 1.80,
+      envMapIntensity: options?.envMapIntensity ?? 1.80,
       vertexColors,
       transparent,
       side: transparent ? THREE.DoubleSide : THREE.FrontSide
@@ -415,7 +416,7 @@ export function createArkOfTheCovenant(
   const L = 2.5;
   const B = 1.5;
   const H = 1.5;
-  const footH = 0.08;   // Small, plain, shallow feet (~3.7 cm) included inside the 1.5-cubit total height
+  const footH = 0.20;   // Plain corner feet tall enough to carry the rings (Exod 25:12); total height stays 1.5 cubits
   const footW = 0.16;
   const boxH = H - footH;
   const outSkin = 0.018; // Gold overlay thickness taken from INSIDE the 2.5 x 1.5 x 1.5 envelope
@@ -626,25 +627,26 @@ export function createArkOfTheCovenant(
   }
 
   // --- E25-020: Four cast gold rings low on its four feet (Exod 25:12) ---
-  const ringY = footH + 0.055; // Low, right on/at the four corner feet (~6.2 cm above ground)
+  const ringY = 0.100; // Ring centre on the foot block itself (foot top = footH = 0.20)
   const ringX = B / 2 + 0.088;
   const ringZ = L / 2 - footW * 0.65; // Aligned directly with the four corner feet
   {
     const g = new THREE.Group();
     const { mat: ringMat, sf: sfRing } = makeGoldMat(0.0, 0.35, { normalStrength: 0.08, roughnessScale: 0.85 });
-    const torusGeo = trackGeo(new THREE.TorusGeometry(0.095, 0.024, 18, 36));
+    // Hole axis along Z so the pole (which runs along Z) passes through the ring.
+    // Inner radius 0.080 clears the gold sheath (radius 0.060); outer radius 0.094 stays above the ground.
+    const torusGeo = trackGeo(new THREE.TorusGeometry(0.080, 0.014, 18, 36));
     const lugGeo = trackGeo(new THREE.CylinderGeometry(0.046, 0.058, 0.085, 16));
     lugGeo.rotateZ(Math.PI / 2);
 
     for (const sx of [-1, 1]) {
       for (const sz of [-1, 1]) {
         const lug = new THREE.Mesh(lugGeo, ringMat);
-        lug.position.set(sx * (B / 2 + 0.022), ringY, sz * ringZ);
+        lug.position.set(sx * (B / 2 + 0.012), ringY, sz * ringZ);
         lug.castShadow = true;
         g.add(lug);
 
         const ring = new THREE.Mesh(torusGeo, ringMat);
-        ring.rotation.y = Math.PI / 2;
         ring.position.set(sx * ringX, ringY, sz * ringZ);
         ring.castShadow = true;
         g.add(ring);
@@ -755,7 +757,11 @@ export function createArkOfTheCovenant(
     for (const s of [-1, 1]) {
       const tablet = new THREE.Mesh(tabGeo, stoneMat);
       tablet.rotation.x = Math.PI / 2;
-      tablet.position.set(0, footH + wallT + 0.15 + (s > 0 ? 0.090 : 0), s * 0.36);
+      // Seat the lower tablet on the inside floor (floor top = footH + wallT + 0.015);
+      // tablet half-thickness is 0.045 (0.070 extrusion + 0.010 bevel on each side).
+      const floorTop = footH + wallT + 0.015;
+      const halfTablet = 0.045;
+      tablet.position.set(0, floorTop + halfTablet + (s > 0 ? 0.090 : 0), s * 0.36);
       tablet.castShadow = true;
       tabletsGroup.add(tablet);
     }
@@ -814,12 +820,14 @@ export function createArkOfTheCovenant(
   const cherubWingsGroup = new THREE.Group();
   const { mat: cherubBodyMat, sf: sfCherubBody } = makeGoldMat(0.0, 1.45, {
     normalStrength: 0.26, // Hammered gold work on cherubim only (Exod 25:18)
-    roughnessScale: 0.96,
+    roughnessScale: 1.35,
+    envMapIntensity: 0.85,
     vertexColors: true
   });
   const { mat: cherubWingsMat, sf: sfCherubWings } = makeGoldMat(0.55, 1.85, {
     normalStrength: 0.34, // Stronger hammered relief on 4-tier feathered wings
-    roughnessScale: 0.98,
+    roughnessScale: 1.28,
+    envMapIntensity: 0.95,
     vertexColors: true
   });
 
@@ -1039,14 +1047,17 @@ export function createArkOfTheCovenant(
 
       const polesTarget = currentRevealed.has("E25-023") ? 1 : 0;
       polesAssemblyT = THREE.MathUtils.lerp(polesAssemblyT, polesTarget, Math.min(1, dtSec * 3.8));
+      if (Math.abs(polesAssemblyT - polesTarget) < 0.004) polesAssemblyT = polesTarget;
       polesRoot.position.lerpVectors(polesUnseatedOffset, polesSeatedOffset, polesAssemblyT);
 
       const tabTarget = currentRevealed.has("E25-025") ? 1 : 0;
       tabletsSeatedT = THREE.MathUtils.lerp(tabletsSeatedT, tabTarget, Math.min(1, dtSec * 3.2));
+      if (Math.abs(tabletsSeatedT - tabTarget) < 0.004) tabletsSeatedT = tabTarget;
       tabletsGroup.position.y = THREE.MathUtils.lerp(1.65, 0, tabletsSeatedT);
 
       const msTarget = currentRevealed.has("E25-032") ? 1 : 0;
       mercySeatSeatedT = THREE.MathUtils.lerp(mercySeatSeatedT, msTarget, Math.min(1, dtSec * 3.0));
+      if (Math.abs(mercySeatSeatedT - msTarget) < 0.004) mercySeatSeatedT = msTarget;
       mercySeatAssembly.position.y = H + THREE.MathUtils.lerp(0.55, 0, mercySeatSeatedT);
 
       // Abstract golden-white radiance for Exodus 25:22 (clearly visible between cherubim, zero figure)

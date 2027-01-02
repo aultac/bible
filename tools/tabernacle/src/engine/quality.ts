@@ -31,7 +31,7 @@ export function getQualityProfile(tier: QualityTier, devicePixelRatio = 1): Qual
         shadowMapSize: 2048,
         terrainSegments: 224,
         enablePostProcessing: true,
-        enableDust: true,
+        enableDust: false,
         rockCount: 320,
         shrubCount: 90,
         anisotropy: 4
@@ -43,7 +43,7 @@ export function getQualityProfile(tier: QualityTier, devicePixelRatio = 1): Qual
         shadowMapSize: 4096,
         terrainSegments: 304,
         enablePostProcessing: true,
-        enableDust: true,
+        enableDust: false,
         rockCount: 520,
         shrubCount: 140,
         anisotropy: 8

@@ -189,6 +189,7 @@ export function createEmberBurstSystem(profile: QualityProfile): EmberBurstSyste
 
   const rand = seededRandom(251022);
   let cursor = 0;
+  let lastUpdateMs = 0;
   const sizeVec = new THREE.Vector3();
 
   return {
@@ -214,7 +215,7 @@ export function createEmberBurstSystem(profile: QualityProfile): EmberBurstSyste
         velocities[idx * 3 + 2] = (rand() - 0.5) * 0.35;
 
         ages[idx] = 0;
-        lifetimes[idx] = 0.85 + rand() * 0.95;
+        lifetimes[idx] = 0.70 + rand() * 0.70; // gone within 1.4 s
 
         colors[idx * 3] = 1.0;
         colors[idx * 3 + 1] = 0.65 + rand() * 0.32;
@@ -224,7 +225,11 @@ export function createEmberBurstSystem(profile: QualityProfile): EmberBurstSyste
       (geo.attributes.color as THREE.BufferAttribute).needsUpdate = true;
     },
 
-    update(dtSec: number): void {
+    update(_dtSec: number): void {
+      // Age by wall-clock time so a clamped frame delta cannot stretch the burst past ~1.4 s.
+      const now = performance.now();
+      const dtSec = lastUpdateMs === 0 ? 0 : (now - lastUpdateMs) / 1000;
+      lastUpdateMs = now;
       let dirty = false;
       const posAttr = geo.attributes.position as THREE.BufferAttribute;
       const colAttr = geo.attributes.color as THREE.BufferAttribute;
