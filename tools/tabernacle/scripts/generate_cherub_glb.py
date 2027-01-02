@@ -38,7 +38,7 @@ CUBIT_CM = 45.72
 CHERUB_Z_PLACEMENT = 0.87  # Placed at +/-0.87 cubits on the 2.5-cubit mercy seat (half-length 1.25)
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+REPO_ROOT = os.path.dirname(SCRIPT_DIR)
 OUT_DIR = os.path.join(REPO_ROOT, "public", "assets", "models")
 
 
@@ -82,8 +82,8 @@ def create_mpfb_guardian():
     macro = TargetService.get_default_macro_info_dict()
     macro["gender"] = 1.0          # Masculine-leaning
     macro["age"] = 0.52            # Ageless mature adult (~30-32 yrs, NOT elderly)
-    macro["muscle"] = 1.0          # Broad, powerful build
-    macro["weight"] = 0.62
+    macro["muscle"] = 0.85         # Broad, powerful build
+    macro["weight"] = 0.50
     macro["proportions"] = 0.64
     macro["height"] = 0.60
     macro["race"] = {"caucasian": 0.72, "african": 0.16, "asian": 0.12}
@@ -107,22 +107,9 @@ def create_mpfb_guardian():
         ("chin/chin-bones-incr.target.gz", 0.50),
         ("mouth/mouth-angles-down.target.gz", 0.35),
         ("head/head-square.target.gz", 0.40),
-        ("torso/measure-shoulder-dist-incr.target.gz", 0.85),
-        ("torso/torso-vshape-incr.target.gz", 0.75),
-        ("torso/torso-scale-depth-incr.target.gz", 0.55),
-        ("torso/torso-scale-horiz-incr.target.gz", 0.35),
-        ("torso/measure-bust-circ-incr.target.gz", 0.45),
-        ("neck/measure-neck-circ-incr.target.gz", 0.85),
-        ("neck/neck-scale-depth-incr.target.gz", 0.45),
-        ("arms/l-upperarm-muscle-incr.target.gz", 0.9),
-        ("arms/r-upperarm-muscle-incr.target.gz", 0.9),
-        ("arms/l-upperarm-shoulder-muscle-incr.target.gz", 0.9),
-        ("arms/r-upperarm-shoulder-muscle-incr.target.gz", 0.9),
-        ("arms/l-lowerarm-muscle-incr.target.gz", 0.8),
-        ("arms/r-lowerarm-muscle-incr.target.gz", 0.8),
-        ("arms/measure-upperarm-circ-incr.target.gz", 0.6),
-        ("torso/torso-muscle-pectoral-incr.target.gz", 1.0),
-        ("torso/torso-muscle-dorsi-incr.target.gz", 1.0),
+        ("torso/measure-shoulder-dist-incr.target.gz", 0.30),
+        ("torso/torso-muscle-pectoral-incr.target.gz", 0.45),
+        ("torso/torso-muscle-dorsi-incr.target.gz", 0.45),
     ]
     for rel, weight in targets:
         full = os.path.join(tdir, rel)
@@ -159,22 +146,20 @@ def create_mpfb_guardian():
     rot_bone_world("clavicle_r", ry_deg=-5.0)
     rot_bone_world("upperarm_l", rx_deg=-4.0,  ry_deg=44.0, rz_deg=-4.0)
     rot_bone_world("upperarm_r", rx_deg=-4.0,  ry_deg=-44.0, rz_deg=4.0)
-    rot_bone_world("lowerarm_l", rx_deg=40.0, ry_deg=-30.0,  rz_deg=-10.0)
-    rot_bone_world("lowerarm_r", rx_deg=40.0, ry_deg=30.0, rz_deg=10.0)
+    rot_bone_world("lowerarm_l", rx_deg=-14.0, ry_deg=8.0,  rz_deg=-10.0)
+    rot_bone_world("lowerarm_r", rx_deg=-14.0, ry_deg=-8.0, rz_deg=10.0)
     rot_bone_world("hand_l",     rx_deg=-4.0,  rz_deg=-6.0)
     rot_bone_world("hand_r",     rx_deg=-4.0,  rz_deg=6.0)
     # Composed, gently curled fingers (no splayed T-pose fingers)
     for side, sgn in (("l", 1.0), ("r", -1.0)):
         for fn in ("index", "middle", "ring", "pinky"):
-            rot_bone_world(f"{fn}_01_{side}", rx_deg=-62.0)
-            rot_bone_world(f"{fn}_02_{side}", rx_deg=-72.0)
-            rot_bone_world(f"{fn}_03_{side}", rx_deg=-45.0)
+            rot_bone_world(f"{fn}_01_{side}", rx_deg=-18.0, rz_deg=-sgn * 8.0)
+            rot_bone_world(f"{fn}_02_{side}", rx_deg=-24.0)
+            rot_bone_world(f"{fn}_03_{side}", rx_deg=-16.0)
         rot_bone_world(f"thumb_01_{side}", rx_deg=-10.0, rz_deg=sgn * 12.0)
         rot_bone_world(f"thumb_02_{side}", rx_deg=-14.0)
 
     # Proud, grave downward gaze: 36 deg relative to torso + 10 deg ankle lean = ~46 deg total pitch!
-    rot_bone_world("spine_02", rx_deg=-8.0)
-    rot_bone_world("spine_03", rx_deg=-8.0)
     rot_bone_world("neck_01", rx_deg=12.0)
     rot_bone_world("head",    rx_deg=24.0)
 
@@ -182,13 +167,10 @@ def create_mpfb_guardian():
 
     # Capture landmark Z heights from rig bones before deleting rig (transformed after scaling!)
     bone_landmarks = {}
-    for bname in [b.name for b in rig.pose.bones] + [b.name + "#tail" for b in rig.pose.bones]:
-        pb = rig.pose.bones.get(bname[:-5] if bname.endswith("#tail") else bname)
+    for bname in ("pelvis", "spine_02", "spine_03", "neck_01", "head", "upperarm_l", "lowerarm_l", "foot_l"):
+        pb = rig.pose.bones.get(bname)
         if pb:
-            if bname.endswith("#tail"):
-                bone_landmarks[bname] = (rig.matrix_world @ rig.pose.bones[bname[:-5]].tail).copy()
-            else:
-                bone_landmarks[bname] = (rig.matrix_world @ pb.head).copy()
+            bone_landmarks[bname] = (rig.matrix_world @ pb.head).copy()
 
     deps = bpy.context.evaluated_depsgraph_get()
     ev = human.evaluated_get(deps)
@@ -257,9 +239,9 @@ def create_mpfb_guardian():
     sh_z = bone_landmarks["upperarm_l"].z
     sh_xs = [v.co.x for v in posed_obj.data.vertices if abs(v.co.z - sh_z) <= 0.045]
     bare_sh_cm = (max(sh_xs) - min(sh_xs)) * CUBIT_CM if sh_xs else 20.0
-    if bare_sh_cm > 22.4:
+    if bare_sh_cm > 19.6:
         # Gently trim only torso/arm X excess while preserving head proportions
-        x_scale = 22.0 / bare_sh_cm
+        x_scale = 19.2 / bare_sh_cm
         neck_z = bone_landmarks["neck_01"].z
         for v in posed_obj.data.vertices:
             if v.co.z < neck_z:
@@ -270,17 +252,8 @@ def create_mpfb_guardian():
         sh_xs = [v.co.x for v in posed_obj.data.vertices if abs(v.co.z - sh_z) <= 0.045]
         bare_sh_cm = (max(sh_xs) - min(sh_xs)) * CUBIT_CM
 
-    for k in sorted(bone_landmarks):
-        pt = bone_landmarks[k]
-        if True:
-            print(f"[lm] {k:16s} x={pt.x:+.3f} y={pt.y:+.3f} z={pt.z:.3f}")
     print(f"[body] height={(max(zs)-mz)*CUBIT_CM:.1f} cm, bare shoulder width={bare_sh_cm:.1f} cm, sh_z={sh_z:.3f}, neck_z={bone_landmarks['neck_01'].z:.3f}")
     set_smooth(posed_obj)
-    hv = [v.co for v in posed_obj.data.vertices if (v.co - bone_landmarks["hand_l"]).length < 0.16 and v.co.x < -0.06]
-    if hv:
-        print(f"[hand] n={len(hv)} x {min(v.x for v in hv):.3f}..{max(v.x for v in hv):.3f} y {min(v.y for v in hv):.3f}..{max(v.y for v in hv):.3f} z {min(v.z for v in hv):.3f}..{max(v.z for v in hv):.3f}")
-        import json
-        json.dump([[v.x, v.y, v.z] for v in hv], open("/workspace/tabernacle-003b/hand.json", "w"))
     return posed_obj, bone_landmarks
 
 
@@ -385,98 +358,6 @@ def add_sculpted_eyes_and_hair(body_obj, lm):
     return [hair_obj] + eye_objs
 
 
-def segment_distance(p, a, b):
-    ab = b - a
-    t = max(0.0, min(1.0, (p - a).dot(ab) / max(1e-9, ab.length_squared)))
-    return (p - (a + ab * t)).length
-
-
-def arm_distance(p, lm, side):
-    """Distance from point p to the posed arm chain (shoulder -> elbow -> wrist -> fingertips)."""
-    chain = [lm[f"upperarm_{side}"], lm[f"lowerarm_{side}"], lm[f"hand_{side}"], lm[f"middle_03_{side}#tail"]]
-    return min(segment_distance(p, chain[i], chain[i + 1]) for i in range(3))
-
-
-def near_arms(p, lm, radius):
-    return arm_distance(p, lm, "l") < radius or arm_distance(p, lm, "r") < radius
-
-
-def beyond_wrist(p, lm):
-    """True when p lies past the wrist, toward the fingertips, on either arm."""
-    for side in ("l", "r"):
-        wrist = lm[f"hand_{side}"]
-        tip = lm[f"middle_03_{side}#tail"]
-        axis = tip - wrist
-        if (p - wrist).dot(axis) > 0.004 * axis.length and (p - wrist).length < 0.20:
-            return True
-    return False
-
-
-def build_sleeve_mitts(lm):
-    """Close each long sleeve over the relaxed hand with a smooth rounded mitt."""
-    mitts = []
-    for side in ("l", "r"):
-        wrist = lm[f"hand_{side}"]
-        elbow = lm[f"lowerarm_{side}"]
-        axis = (wrist - elbow).normalized()
-        centre = wrist + axis * 0.005
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=18, radius=1.0, location=centre)
-        m = bpy.context.active_object
-        m.name = f"Cherub_Mitt_{side}"
-        rot = axis.to_track_quat("Z", "Y").to_matrix().to_4x4()
-        m.matrix_world = Matrix.Translation(centre) @ rot
-        m.scale = (0.050, 0.042, 0.070)
-        bpy.ops.object.select_all(action="DESELECT")
-        m.select_set(True)
-        bpy.context.view_layer.objects.active = m
-        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-        set_smooth(m)
-        mitts.append(m)
-        print(f"[mitt] {side} centre={tuple(round(c,3) for c in centre)} axis={tuple(round(c,2) for c in axis)}")
-    return mitts
-
-
-
-def build_sculpted_curls(hair_obj, lm):
-    """Rows of tight Ancient Near Eastern curls standing proud of the scalp."""
-    verts = [v.co.copy() for v in hair_obj.data.vertices]
-    if not verts:
-        return []
-    cx = 0.0
-    cy = sum(v.y for v in verts) / len(verts)
-    cz = sum(v.z for v in verts) / len(verts)
-    centre = Vector((cx, cy, cz))
-    # Farthest vertex in each angular cell becomes a curl site.
-    cells = {}
-    for v in verts:
-        d = v - centre
-        if d.length < 1e-5:
-            continue
-        az = math.atan2(d.x, d.y)
-        el = math.asin(max(-1.0, min(1.0, d.z / d.length)))
-        key = (int((az + math.pi) / 0.34), int((el + math.pi / 2) / 0.30))
-        prev = cells.get(key)
-        if prev is None or d.length > (prev - centre).length:
-            cells[key] = v
-    curls = []
-    for i, (key, v) in enumerate(sorted(cells.items())):
-        n = (v - centre).normalized()
-        # Skip the underside of the hair mass near the neck.
-        if n.z < -0.55:
-            continue
-        radius = 0.0165 + 0.0035 * math.sin(i * 2.3)
-        loc = v + n * (radius * 0.35)
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=7, radius=radius, location=loc)
-        c = bpy.context.active_object
-        c.name = f"Cherub_Curl_{i}"
-        c.scale = (1.0, 1.0, 0.82)
-        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-        set_smooth(c)
-        curls.append(c)
-    print(f"[hair] curls={len(curls)}")
-    return curls
-
-
 def build_garment_and_fillet(body_obj, lm):
     """
     Build a museum-grade Ancient Near Eastern full-length belted tunic covering BOTH shoulders:
@@ -490,7 +371,6 @@ def build_garment_and_fillet(body_obj, lm):
     waist_z = lm["spine_02"].z - 0.015      # ~0.78 cubits
     neck_z = lm["neck_01"].z                # ~1.07 cubits
     elbow_z = lm["lowerarm_l"].z            # ~0.83 cubits
-    sh_top_z = lm["upperarm_l"].z + 0.07
 
     # --- 1. UPPER TUNIC & SHORT SLEEVES (covering BOTH shoulders cleanly!) ---
     upper_mesh = body_obj.data.copy()
@@ -516,22 +396,19 @@ def build_garment_and_fillet(body_obj, lm):
             del_u.append(f)
             continue
         # Below waist sash overlap -> remove (tuck generously into waist sash!)
-        if c.z < waist_z - 0.085 and not (near_arms(c, lm, 0.062) and abs(c.x) > 0.07):
+        if c.z < waist_z - 0.085:
             del_u.append(f)
             continue
-        # Hands and fingers are removed entirely; the long sleeve ends at the wrist
-        # and a smooth mitt closes it.
-        if abs(c.x) > 0.07 and c.z < sh_top_z and beyond_wrist(c, lm):
+        # Sleeves: cut cleanly at mid-bicep/just above elbow so forearms & hands emerge naturally!
+        if abs(c.x) > 0.132 and c.z < elbow_z + 0.035:
             del_u.append(f)
             continue
-        # Long sleeves: keep the whole arm down to the wrist.
-        if near_arms(c, lm, 0.062) and c.z < sh_top_z:
+        # Remove only lateral forearms/hands protruding in front (NEVER the central belly!)
+        if abs(c.x) > 0.095 and c.y > lm["spine_02"].y + 0.095 and c.z < elbow_z + 0.045:
+            del_u.append(f)
             continue
+
     bmesh.ops.delete(bm_u, geom=del_u, context="FACES")
-    # Close the sleeve ends (and any other openings) so the cuffs are smooth caps.
-    boundary = [e for e in bm_u.edges if e.is_boundary]
-    if boundary:
-        bmesh.ops.holes_fill(bm_u, edges=boundary, sides=0)
     loose_u = [v for v in bm_u.verts if len(v.link_faces) == 0]
     if loose_u:
         bmesh.ops.delete(bm_u, geom=loose_u, context="VERTS")
@@ -751,7 +628,11 @@ def build_garment_and_fillet(body_obj, lm):
     for f in bm_b.faces:
         c = f.calc_center_median()
         if 0.055 < c.z < neck_z - 0.025:
-            # Forearms & hands stay inside the long sleeves (nothing bare below the collar).
+            # Keep forearms & hands cleanly emerging from the short sleeves!
+            if abs(c.x) > 0.135 and c.z < elbow_z + 0.055:
+                continue
+            if c.y > lm["spine_03"].y + 0.115 and c.z < elbow_z + 0.065:
+                continue
             del_b.append(f)
     bmesh.ops.delete(bm_b, geom=del_b, context="FACES")
     loose_b = [v for v in bm_b.verts if len(v.link_faces) == 0]
@@ -860,16 +741,16 @@ def build_single_wing(side_sign, back_y, sh_z):
 
     # Inner wing arm: rises strongly (~50 deg) upward & outward from the upper-back shoulder blade
     p0 = Vector((s * 0.075, back_y + 0.025, sh_z - 0.035))  # Embedded cleanly into upper back
-    p1 = Vector((s * 0.230, back_y - 0.040, sh_z + 0.120))  # Rises modestly off the shoulder blade
-    p2 = Vector((s * 0.470, back_y + 0.160, sh_z + 0.250))  # Sweeps outward and forward
-    p3 = Vector((s * 0.500, 0.360,          sh_z + 0.300))  # Wrist bend, already forward
+    p1 = Vector((s * 0.220, back_y - 0.110, sh_z + 0.210))  # Sweeps back-and-up off shoulder blade
+    p2 = Vector((s * 0.455, back_y + 0.075, sh_z + 0.440))  # Broad powerful wing shoulder
+    p3 = Vector((s * 0.485, 0.300,          sh_z + 0.495))  # Wrist bend
 
     # Outer wing arm (manus): sweeps FORWARD & INWARD while RISING at +15 deg above horizontal!
     # dz/dy = (0.600 - 0.495) / (0.650 - 0.300) = 0.105 / 0.350 = 0.30 -> +16.7 deg!
     q0 = p3
-    q1 = Vector((s * 0.455, 0.500, sh_z + 0.330))
-    q2 = Vector((s * 0.360, 0.600, sh_z + 0.390))
-    q3 = Vector((s * 0.250, 0.700, sh_z + 0.500))
+    q1 = Vector((s * 0.470, 0.420, sh_z + 0.545))
+    q2 = Vector((s * 0.400, 0.540, sh_z + 0.602))
+    q3 = Vector((s * 0.275, 0.645, sh_z + 0.662))
 
     def sample_arm(u):
         if u <= 0.55:
@@ -955,14 +836,14 @@ def build_single_wing(side_sign, back_y, sh_z):
         f = i / (n_prim - 1)
         u = 0.54 + 0.46 * f
         root, _tan = sample_arm(u)
-        dir_y = 0.92 + 0.10 * f
+        dir_y = 0.78 + 0.20 * f
         dir_x = s * (0.30 * (1.0 - f) - 0.32 * f)
-        dir_z = 0.32 + 0.05 * f  # modest rise so the outer chord stays within +10..20 deg
+        dir_z = 0.360 + 0.060 * f  # +19..22 deg sweep so outer wing chord measures +14..16 deg!
         f_dir = Vector((dir_x, dir_y, dir_z)).normalized()
 
         max_len = 0.34 - 0.14 * (f ** 1.3)
         if f_dir.y > 0.01:
-            max_len = min(max_len, max(0.11, (0.730 - root.y) / f_dir.y))
+            max_len = min(max_len, max(0.11, (0.794 - root.y) / f_dir.y))
         if abs(f_dir.x) > 0.01 and (root.x * f_dir.x) > 0:
             max_len = min(max_len, max(0.11, (0.560 - abs(root.x)) / abs(f_dir.x)))
 
@@ -1363,7 +1244,6 @@ def main():
 
     body, lm = create_mpfb_guardian()
     head_parts = add_sculpted_eyes_and_hair(body, lm)
-    head_parts = head_parts + build_sculpted_curls(head_parts[0], lm)
     garment_parts = build_garment_and_fillet(body, lm)
     full_body = join_objects([body] + head_parts + garment_parts, "Cherub_Body_Master")
     set_smooth(full_body)
