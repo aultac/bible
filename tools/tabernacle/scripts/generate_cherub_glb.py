@@ -77,6 +77,206 @@ def join_objects(objs, name):
     return res
 
 
+def reshape_anatomical_hands(obj, lm, neutral):
+    """Restore the anatomical MPFB hands before the old thickening and finger
+    displacements, then pose flat, strong hands at attention."""
+    mesh = obj.data
+    groups = {g.name: g.index for g in obj.vertex_groups}
+
+    def ss(a, b, x):
+        t = max(0.0, min(1.0, (x-a)/(b-a)))
+        return t*t*(3.0-2.0*t)
+
+    def weights(names):
+        ids = {groups[n] for n in names if n in groups}
+        return [min(1.0, sum(g.weight for g in v.groups if g.group in ids)) for v in mesh.vertices]
+
+    def centroid(pts, ws, threshold=0.35):
+        ids = [i for i,w in enumerate(ws) if w > threshold]
+        total = sum(ws[i] for i in ids)
+        return sum((pts[i]*ws[i] for i in ids), Vector()) / total
+
+    def section_center(pts, arm, origin, axis, length, t):
+        hits = []
+        for e in mesh.edges:
+            i,j = e.vertices
+            if arm[i] < .5 or arm[j] < .5:
+                continue
+            a,b = pts[i],pts[j]
+            da=(a-origin).dot(axis)/length-t
+            db=(b-origin).dot(axis)/length-t
+            if da*db <= 0 and abs(da-db)>1e-9:
+                hits.append(a.lerp(b,da/(da-db)))
+        # Bounding-box center is less sensitive to uneven edge density.
+        return Vector([(min(p[k] for p in hits)+max(p[k] for p in hits))*.5 for k in range(3)])
+
+    def frame(along, across):
+        y=along.normalized()
+        x=(across-y*across.dot(y)).normalized()
+        z=x.cross(y).normalized()
+        return Matrix((x,y,z)).transposed()
+
+    current=[v.co.copy() for v in mesh.vertices]
+    result=[p.copy() for p in current]
+    masks=[0.0]*len(current)
+
+    for side, outward_sign in (("l",-1.0),("r",1.0)):
+        fingers=("index","middle","ring","pinky")
+        fw={f:[weights([f"{f}_0{j}_{side}"]) for j in (1,2,3)] for f in fingers+("thumb",)}
+        whole={f:[min(1.0,sum(fw[f][j][i] for j in range(3))) for i in range(len(current))] for f in fw}
+        hand=weights([f"hand_{side}"]+[f"{f}_0{j}_{side}" for f in fw for j in (1,2,3)])
+        arm=weights([f"upperarm_{side}",f"lowerarm_{side}",f"hand_{side}"]+[f"{f}_0{j}_{side}" for f in fw for j in (1,2,3)])
+        sh,el=lm[f"upperarm_{side}"],lm[f"lowerarm_{side}"]
+        axis=(el-sh).normalized()
+        length=(el-sh).length
+        pts=[p.copy() for p in neutral]
+
+        src_wrist=section_center(pts,arm,sh,axis,length,1.95)
+        dst_wrist=section_center(current,arm,sh,axis,length,1.95)
+        dst_upper=section_center(current,arm,sh,axis,length,1.65)
+
+        base={f:centroid(pts,fw[f][0]) for f in fw}
+        mid={f:centroid(pts,fw[f][1]) for f in fw}
+        tip={f:centroid(pts,fw[f][2]) for f in fw}
+
+        along=(base["middle"]-src_wrist).normalized()
+        across=(base["index"]-base["pinky"]).normalized()
+        across=(across-along*across.dot(along)).normalized()
+        outward=Vector((outward_sign,0,0))
+        normal=along.cross(across).normalized()
+        if normal.dot(outward)<0:
+            normal=-normal
+
+        # Locate each knuckle just behind the first phalanx.
+        pivots={}
+        for f in fingers:
+            direction=(mid[f]-base[f]).normalized()
+            pivots[f]=base[f]-direction*(mid[f]-base[f]).length*.48
+
+        # Remap each finger along a smooth centerline. The displacement starts
+        # gradually in the palm, so knuckles and fingers remain connected.
+        def local(p):
+            r=p-src_wrist
+            return Vector((r.dot(across),r.dot(along),r.dot(normal)))
+
+        def world(v):
+            return src_wrist+across*v.x+along*v.y+normal*v.z
+
+        palm_len=local(base["middle"]).y
+        knuckle_center=sum((pivots[f] for f in fingers),Vector())/4.0
+        center_lat=local(knuckle_center).x
+        center_n=local(knuckle_center).z
+
+        lines={}
+        for f in fingers:
+            lines[f]=[local(pivots[f]),local(base[f]),local(mid[f]),local(tip[f])]
+
+        def center_at(line,y):
+            k=0
+            while k<len(line)-2 and y>line[k+1].y:
+                k+=1
+            p0,p1=line[k],line[k+1]
+            u=(y-p0.y)/(p1.y-p0.y)
+            return p0.lerp(p1,u)
+
+        spacing={"index":.0190,"middle":.0062,"ring":-.0064,"pinky":-.0182}
+        shaped=[]
+        for i,p in enumerate(pts):
+            v=local(p)
+            # Smoothly gather the palm toward the knuckles.
+            gather=.29*ss(.05,.85,v.y/palm_len)
+            palm_v=v.copy()
+            palm_v.x=v.x+(center_lat-v.x)*gather
+
+            fw_sum=0.0
+            finger_delta=Vector()
+            for f in fingers:
+                w=whole[f][i]
+                if w<=0:
+                    continue
+                cc=center_at(lines[f],v.y)
+                root=lines[f][0]
+                # Finger centers run parallel, with a very slight inward curve.
+                dist=max(0.0,v.y-root.y)
+                target=Vector((
+                    center_lat+spacing[f]*(1.0-.8*dist),
+                    v.y,
+                    center_n+(root.z-center_n)*.35-.045*dist
+                ))
+                delta=v-cc
+                thick=1.25
+                fv=Vector((target.x+delta.x*thick, target.y,
+                           target.z+delta.z*(1+(thick-1)*.55)))
+                finger_delta+=(fv-palm_v)*w
+                fw_sum+=w
+
+            tw=whole["thumb"][i]
+            denom=max(1.0,fw_sum+tw)
+            out=palm_v+finger_delta/denom
+
+            if tw>0:
+                # Keep the thumb's natural proportions and rotate it toward the
+                # index finger, ending beside the index knuckle.
+                pivot=base["thumb"]-(mid["thumb"]-base["thumb"])*1.1
+                src_dir=(tip["thumb"]-pivot).normalized()
+                target=world(Vector((
+                    center_lat+spacing["index"]+.012,
+                    lines["index"][1].y+.024,
+                    center_n-.006
+                )))
+                desired=(target-pivot).normalized()
+                q=src_dir.rotation_difference(desired)
+                rel=p-pivot
+                d=rel.dot(src_dir)
+                radial=rel-src_dir*d
+                moved=pivot+q@(src_dir*d+radial*1.13)
+                out+=(local(moved)-palm_v)*(tw/denom)
+            shaped.append(world(out))
+
+        # Orient the whole hand along the visible forearm, palm facing the thigh.
+        fore=(dst_wrist-dst_upper).normalized()
+        target_along=fore.copy()
+        src_frame=frame(along,across)
+        dst_frame=frame(target_along,Vector((0,1,0)))
+        rotation=dst_frame@src_frame.transposed()
+
+        placed=[]
+        for i,p in enumerate(shaped):
+            rel=p-src_wrist
+            x=rel.dot(across)
+            y=rel.dot(along)
+            z=rel.dot(normal)
+            scale=1.08
+            grow=ss(-.025,.035,y)
+            sx=1.18+((scale*1.02)-1.18)*grow
+            sz=1.30+((scale*1.15)-1.30)*grow
+            q=across*(x*sx)+along*(y*(scale if y>0 else 1.0))+normal*(z*sz)
+
+            # Subtle raised knuckles on the back of the hand.
+            if z>0:
+                for f in fingers:
+                    kp=pivots[f]-src_wrist
+                    dx=x-kp.dot(across)
+                    dy=y-kp.dot(along)
+                    k=math.exp(-.5*((dx/.0065)**2+(dy/.0075)**2))
+                    q+=normal*(.0010*k*ss(0,.008,z))
+            placed.append(dst_wrist+rotation@q)
+
+        # Blend only across the lower forearm and wrist.
+        for i in range(len(pts)):
+            if arm[i]<=.001:
+                continue
+            t=(pts[i]-sh).dot(axis)/length
+            blend=ss(1.65,2.02,t)
+            blend*=ss(.15,.8,arm[i])
+            if blend>0:
+                result[i]=current[i].lerp(placed[i],blend)
+                masks[i]=max(masks[i],blend)
+
+        print(f"[003i] {side}: anatomical hand restored; flat fingers together, thumb forward")
+
+    return result,masks
+
 def create_mpfb_guardian():
     """Create broad-shouldered, stern, ageless adult guardian via MPFB2 + game_engine armature."""
     macro = TargetService.get_default_macro_info_dict()
@@ -262,6 +462,24 @@ def create_mpfb_guardian():
         if pb:
             bone_landmarks[bname] = (rig.matrix_world @ pb.head).copy()
 
+    # 003i: keep the undistorted anatomical hands with the fingers in their
+    # original MPFB pose. The previous thumb rotations bent the thumbs inward.
+    saved_finger_rotations = []
+    for pb in rig.pose.bones:
+        if pb.name.startswith(("index_", "middle_", "ring_", "pinky_", "thumb_")):
+            saved_finger_rotations.append((pb, pb.rotation_quaternion.copy(), pb.rotation_euler.copy()))
+            pb.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
+            pb.rotation_euler = (0.0, 0.0, 0.0)
+    bpy.context.view_layer.update()
+    deps = bpy.context.evaluated_depsgraph_get()
+    neutral_mesh = bpy.data.meshes.new_from_object(human.evaluated_get(deps))
+    neutral_hands = [human.matrix_world @ v.co for v in neutral_mesh.vertices]
+    bpy.data.meshes.remove(neutral_mesh)
+    for pb, quat, eul in saved_finger_rotations:
+        pb.rotation_quaternion = quat
+        pb.rotation_euler = eul
+    bpy.context.view_layer.update()
+
     deps = bpy.context.evaluated_depsgraph_get()
     ev = human.evaluated_get(deps)
     posed_mesh = bpy.data.meshes.new_from_object(ev)
@@ -280,6 +498,7 @@ def create_mpfb_guardian():
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     for k, pt in bone_landmarks.items():
         bone_landmarks[k] = Vector((-pt.x, -pt.y, pt.z))
+    neutral_hands = [Vector((-p.x, -p.y, p.z)) for p in neutral_hands]
 
     # Scale to exact ~60.5 cm height (so after 10 deg ankle lean it stands ~60.0 cm)
     zs = [v.co.z for v in posed_obj.data.vertices]
@@ -293,6 +512,9 @@ def create_mpfb_guardian():
     for k, pt in bone_landmarks.items():
         pt.z -= min_z
         bone_landmarks[k] = pt * s
+    for p in neutral_hands:
+        p.z -= min_z
+        p *= s
 
     # Apply 10 deg forward lean from the ankles (feet stay flat on Z=0, no waist slump!)
     lean_rad = math.radians(10.0)
@@ -312,6 +534,8 @@ def create_mpfb_guardian():
         apply_lean(v.co)
     for k, pt in bone_landmarks.items():
         apply_lean(pt)
+    for p in neutral_hands:
+        apply_lean(p)
 
     # Re-center X=0, ground min Z=0
     xs = [v.co.x for v in posed_obj.data.vertices]
@@ -324,6 +548,9 @@ def create_mpfb_guardian():
     for k, pt in bone_landmarks.items():
         pt.x -= cx
         pt.z -= mz
+    for p in neutral_hands:
+        p.x -= cx
+        p.z -= mz
 
     # Fine-tune X scale slightly if needed so bare shoulder width is ~19.0 cm (draped ~20.2 cm, target 19-21 cm!)
     sh_z = bone_landmarks["upperarm_l"].z
@@ -339,6 +566,12 @@ def create_mpfb_guardian():
             elif v.co.z < neck_z + 0.06:
                 t = (v.co.z - neck_z) / 0.06
                 v.co.x *= (x_scale * (1.0 - t) + 1.0 * t)
+        for p in neutral_hands:
+            if p.z < neck_z:
+                p.x *= x_scale
+            elif p.z < neck_z + 0.06:
+                t = (p.z - neck_z) / 0.06
+                p.x *= x_scale * (1.0 - t) + t
         sh_xs = [v.co.x for v in posed_obj.data.vertices if abs(v.co.z - sh_z) <= 0.045]
         bare_sh_cm = (max(sh_xs) - min(sh_xs)) * CUBIT_CM
 
@@ -591,8 +824,39 @@ def create_mpfb_guardian():
         a.value = original_y[i]
 
     print(f"[body] height={(max(zs)-mz)*CUBIT_CM:.1f} cm, bare shoulder width={bare_sh_cm:.1f} cm, sh_z={sh_z:.3f}, neck_z={bone_landmarks['neck_01'].z:.3f}")
+    # Defer applying the new hands until the approved garment and hidden-body
+    # cuts have been built from the previous geometry.
+    new_hands, hand_masks = reshape_anatomical_hands(posed_obj, bone_landmarks, neutral_hands)
+    # Write each attribute before creating the next, which invalidates earlier references.
+    hand_pos = posed_obj.data.attributes.new("corrected_hand_position", "FLOAT_VECTOR", "POINT")
+    hand_pos.data.foreach_set("vector", [c for p in new_hands for c in p])
+    hand_mask = posed_obj.data.attributes.new("corrected_hand_mask", "FLOAT", "POINT")
+    hand_mask.data.foreach_set("value", hand_masks)
+
     set_smooth(posed_obj)
     return posed_obj, bone_landmarks
+
+
+def apply_corrected_hands(body_obj, other_parts=()):
+    mesh = body_obj.data
+    pos = mesh.attributes.get("corrected_hand_position")
+    mask = mesh.attributes.get("corrected_hand_mask")
+    if pos is None or mask is None:
+        return
+    for v in mesh.vertices:
+        if mask.data[v.index].value > 0.0:
+            v.co = pos.data[v.index].vector
+    mesh.attributes.remove(mesh.attributes["corrected_hand_position"])
+    # The tunic and other parts were copied from the body; they must not be
+    # treated as hands during decimation.
+    for obj in other_parts:
+        if obj.type == "MESH":
+            for name in ("corrected_hand_position", "corrected_hand_mask"):
+                attr = obj.data.attributes.get(name)
+                if attr is not None:
+                    obj.data.attributes.remove(attr)
+    mesh.update()
+    set_smooth(body_obj)
 
 
 def add_sculpted_eyes_and_hair(body_obj, lm):
@@ -1523,7 +1787,31 @@ def generate_uvs(obj):
                 uv_layer[li].uv = (co.x * scale, co.y * scale)
 
 
-def decimate_to_tris(obj, target_tris, protect_z_min=None):
+def decimate_to_tris(obj, target_tris, protect_z_min=None, hand_tris=None):
+    hand_mask = obj.data.attributes.get("corrected_hand_mask") if protect_z_min is not None else None
+    use_hand_budget = hand_mask is not None and hand_tris is not None
+    if use_hand_budget:
+        # First reduce only the hands and wrists to their dedicated budget.
+        # Then lock those details while the rest of the body is decimated.
+        current_hands = sum(
+            len(p.vertices) - 2 for p in obj.data.polygons
+            if sum(hand_mask.data[i].value for i in p.vertices) / len(p.vertices) > 0.5
+        )
+        initial = sum(max(1, len(p.vertices) - 2) for p in obj.data.polygons)
+        if current_hands > hand_tris:
+            vg = obj.vertex_groups.new(name="DecimateHandsOnly")
+            for v in obj.data.vertices:
+                vg.add([v.index], 1.0 if hand_mask.data[v.index].value > 0.1 else 0.0, "REPLACE")
+            mod = obj.modifiers.new("DecimateHands", "DECIMATE")
+            mod.decimate_type = "COLLAPSE"
+            mod.ratio = (initial - (current_hands - hand_tris)) / initial
+            mod.vertex_group = vg.name
+            mod.vertex_group_factor = 1.0
+            bpy.context.view_layer.objects.active = obj
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+            obj.vertex_groups.remove(obj.vertex_groups["DecimateHandsOnly"])
+        hand_mask = obj.data.attributes["corrected_hand_mask"]
+
     cur_tris = sum(max(1, len(p.vertices) - 2) for p in obj.data.polygons)
     if cur_tris <= target_tris:
         return
@@ -1540,7 +1828,9 @@ def decimate_to_tris(obj, target_tris, protect_z_min=None):
             is_hand = (0.58 <= v.co.z <= 0.80 and v.co.y >= 0.20) or (
                 0.42 <= v.co.z <= 0.86 and abs(v.co.x) >= 0.10
             )
-            if is_head:
+            if use_hand_budget and hand_mask.data[v.index].value > 0.1:
+                vg.add([v.index], 0.0, "REPLACE")
+            elif is_head:
                 vg.add([v.index], 0.12, "REPLACE")
             elif is_hand:
                 vg.add([v.index], 0.25, "REPLACE")
@@ -1606,7 +1896,7 @@ def measure_cherub(body_obj, wings_obj, lm):
     print("========================================")
 
 
-def export_lod(body_src, wings_src, body_tris, wings_tris, out_path):
+def export_lod(body_src, wings_src, body_tris, wings_tris, out_path, hand_tris=None):
     bpy.ops.object.select_all(action="DESELECT")
 
     def dup(src, new_name):
@@ -1619,7 +1909,13 @@ def export_lod(body_src, wings_src, body_tris, wings_tris, out_path):
     b = dup(body_src, "Cherub_Body")
     w = dup(wings_src, "Cherub_Wings")
 
-    decimate_to_tris(b, body_tris, protect_z_min=1.03)
+    decimate_to_tris(b, body_tris, protect_z_min=1.03, hand_tris=hand_tris)
+    mask = b.data.attributes.get("corrected_hand_mask")
+    if mask is not None:
+        kept = sum(len(p.vertices) - 2 for p in b.data.polygons
+                   if sum(mask.data[i].value for i in p.vertices) / len(p.vertices) > 0.5)
+        print(f"[003i] {os.path.basename(out_path)}: hands and wrists={kept} tris")
+        b.data.attributes.remove(mask)
     decimate_to_tris(w, wings_tris)
 
     generate_uvs(b)
@@ -1788,6 +2084,7 @@ def main():
     body, lm = create_mpfb_guardian()
     head_parts = add_sculpted_eyes_and_hair(body, lm)
     garment_parts = build_garment_and_fillet(body, lm)
+    apply_corrected_hands(body, head_parts + garment_parts)
     full_body = join_objects([body] + head_parts + garment_parts, "Cherub_Body_Master")
     set_smooth(full_body)
 
@@ -1795,8 +2092,8 @@ def main():
 
     measure_cherub(full_body, wings, lm)
 
-    export_lod(full_body, wings, body_tris=15000, wings_tris=13000, out_path=os.path.join(OUT_DIR, "cherub-high.glb"))
-    export_lod(full_body, wings, body_tris=7600,  wings_tris=5000,  out_path=os.path.join(OUT_DIR, "cherub-low.glb"))
+    export_lod(full_body, wings, body_tris=17000, wings_tris=13000, out_path=os.path.join(OUT_DIR, "cherub-high.glb"), hand_tris=3600)
+    export_lod(full_body, wings, body_tris=8600,  wings_tris=5000,  out_path=os.path.join(OUT_DIR, "cherub-low.glb"), hand_tris=1600)
 
     if render_dir:
         render_cycles_tests(full_body, wings, render_dir)
