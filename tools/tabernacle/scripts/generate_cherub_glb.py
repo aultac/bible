@@ -99,14 +99,37 @@ def create_mpfb_guardian():
 
     tdir = LocationService.get_mpfb_data("targets")
     targets = [
-        ("eyebrows/eyebrows-angle-down.target.gz", 0.82),
-        ("eyebrows/eyebrows-trans-down.target.gz", 0.70),
-        ("eyebrows/eyebrows-trans-forward.target.gz", 0.60),
-        ("chin/chin-width-incr.target.gz", 0.55),
-        ("chin/chin-prominent-incr.target.gz", 0.48),
-        ("chin/chin-bones-incr.target.gz", 0.50),
-        ("mouth/mouth-angles-down.target.gz", 0.35),
-        ("head/head-square.target.gz", 0.40),
+        # Strong, grave guardian brow
+        ("eyebrows/eyebrows-angle-down.target.gz", 0.88),
+        ("eyebrows/eyebrows-trans-down.target.gz", 0.78),
+        ("eyebrows/eyebrows-trans-forward.target.gz", 0.82),
+        # Downcast, deeply-set solemn eyes
+        ("eyes/l-eye-eyefold-down.target.gz", 0.72),
+        ("eyes/r-eye-eyefold-down.target.gz", 0.72),
+        ("eyes/l-eye-height1-decr.target.gz", 0.32),
+        ("eyes/r-eye-height1-decr.target.gz", 0.32),
+        ("eyes/l-eye-height2-decr.target.gz", 0.32),
+        ("eyes/r-eye-height2-decr.target.gz", 0.32),
+        ("eyes/l-eye-push1-in.target.gz", 0.28),
+        ("eyes/r-eye-push1-in.target.gz", 0.28),
+        # Strong, noble straight nose bridge & relief
+        ("nose/nose-greek-incr.target.gz", 0.68),
+        ("nose/nose-scale-depth-incr.target.gz", 0.48),
+        ("nose/nose-volume-incr.target.gz", 0.36),
+        ("nose/nose-width2-incr.target.gz", 0.24),
+        # Firm, closed sculpted mouth
+        ("mouth/mouth-angles-down.target.gz", 0.42),
+        ("mouth/mouth-upperlip-volume-incr.target.gz", 0.48),
+        ("mouth/mouth-lowerlip-volume-incr.target.gz", 0.48),
+        ("mouth/mouth-scale-horiz-incr.target.gz", 0.22),
+        # Strong cheekbones & square jawline (sculptural bronze/gold planes)
+        ("cheek/l-cheek-bones-incr.target.gz", 0.58),
+        ("cheek/r-cheek-bones-incr.target.gz", 0.58),
+        ("chin/chin-width-incr.target.gz", 0.62),
+        ("chin/chin-prominent-incr.target.gz", 0.58),
+        ("chin/chin-bones-incr.target.gz", 0.62),
+        ("head/head-square.target.gz", 0.46),
+        # Broad guardian torso
         ("torso/measure-shoulder-dist-incr.target.gz", 0.30),
         ("torso/torso-muscle-pectoral-incr.target.gz", 0.45),
         ("torso/torso-muscle-dorsi-incr.target.gz", 0.45),
@@ -150,14 +173,42 @@ def create_mpfb_guardian():
     rot_bone_world("lowerarm_r", rx_deg=-14.0, ry_deg=-8.0, rz_deg=10.0)
     rot_bone_world("hand_l",     rx_deg=-4.0,  rz_deg=-6.0)
     rot_bone_world("hand_r",     rx_deg=-4.0,  rz_deg=6.0)
-    # Composed, gently curled fingers (no splayed T-pose fingers)
-    for side, sgn in (("l", 1.0), ("r", -1.0)):
-        for fn in ("index", "middle", "ring", "pinky"):
-            rot_bone_world(f"{fn}_01_{side}", rx_deg=-18.0, rz_deg=-sgn * 8.0)
-            rot_bone_world(f"{fn}_02_{side}", rx_deg=-24.0)
-            rot_bone_world(f"{fn}_03_{side}", rx_deg=-16.0)
-        rot_bone_world(f"thumb_01_{side}", rx_deg=-10.0, rz_deg=sgn * 12.0)
-        rot_bone_world(f"thumb_02_{side}", rx_deg=-14.0)
+    # Composed, solid, relaxed guardian hands: curl around each hand's true anatomical
+    # palm-across axis and gently adduct fingers together (no twisted/splayed claws)
+    def rot_bone_axis(name, axis_rest, deg):
+        pb = rig.pose.bones.get(name)
+        if pb is None:
+            return
+        rest_m = pb.bone.matrix_local.to_3x3()
+        local_axis = (rest_m.inverted() @ axis_rest).normalized()
+        q = Matrix.Rotation(math.radians(deg), 3, local_axis).to_quaternion()
+        pb.rotation_mode = "QUATERNION"
+        pb.rotation_quaternion = pb.rotation_quaternion @ q
+
+    for side in ("l", "r"):
+        idx_b = rig.data.bones.get(f"index_01_{side}")
+        mid_b = rig.data.bones.get(f"middle_01_{side}")
+        pnk_b = rig.data.bones.get(f"pinky_01_{side}")
+        if idx_b and mid_b and pnk_b:
+            # across points index->pinky on left, pinky->index on right so +curl always bends toward palm
+            across = (pnk_b.head_local - idx_b.head_local).normalized() if side == "l" else (idx_b.head_local - pnk_b.head_local).normalized()
+            along = (mid_b.tail_local - mid_b.head_local).normalized()
+            back_n = along.cross(across).normalized()
+            # Gentle, dignified curl + close finger adduction (fingers held neatly together)
+            splay_map = {"index": 6.0, "middle": 1.5, "ring": -3.5, "pinky": -8.0}
+            curl_scale = {"index": 0.90, "middle": 1.00, "ring": 1.08, "pinky": 1.15}
+            for fn in ("index", "middle", "ring", "pinky"):
+                sc = curl_scale[fn]
+                sp = splay_map[fn] if side == "l" else -splay_map[fn]
+                rot_bone_axis(f"{fn}_01_{side}", back_n, sp)
+                rot_bone_axis(f"{fn}_01_{side}", across, 16.0 * sc)
+                rot_bone_axis(f"{fn}_02_{side}", across, 24.0 * sc)
+                rot_bone_axis(f"{fn}_03_{side}", across, 16.0 * sc)
+            # Thumb resting calmly alongside index finger
+            rot_bone_axis(f"thumb_01_{side}", back_n, -12.0 if side == "l" else 12.0)
+            rot_bone_axis(f"thumb_01_{side}", across, 14.0)
+            rot_bone_axis(f"thumb_02_{side}", across, 14.0)
+            rot_bone_axis(f"thumb_03_{side}", across, 10.0)
 
     # Proud, grave downward gaze: 36 deg relative to torso + 10 deg ankle lean = ~46 deg total pitch!
     rot_bone_world("neck_01", rx_deg=12.0)
@@ -167,7 +218,7 @@ def create_mpfb_guardian():
 
     # Capture landmark Z heights from rig bones before deleting rig (transformed after scaling!)
     bone_landmarks = {}
-    for bname in ("pelvis", "spine_02", "spine_03", "neck_01", "head", "upperarm_l", "lowerarm_l", "foot_l"):
+    for bname in ("pelvis", "spine_02", "spine_03", "neck_01", "head", "upperarm_l", "lowerarm_l", "hand_l", "hand_r", "foot_l"):
         pb = rig.pose.bones.get(bname)
         if pb:
             bone_landmarks[bname] = (rig.matrix_world @ pb.head).copy()
@@ -252,6 +303,24 @@ def create_mpfb_guardian():
         sh_xs = [v.co.x for v in posed_obj.data.vertices if abs(v.co.z - sh_z) <= 0.045]
         bare_sh_cm = (max(sh_xs) - min(sh_xs)) * CUBIT_CM
 
+    # Gently thicken hand & finger vertices so cast/hammered gold hands read solid, not spindly
+    bm_h = bmesh.new()
+    bm_h.from_mesh(posed_obj.data)
+    bm_h.normal_update()
+    for hk in ("hand_l", "hand_r"):
+        hp = bone_landmarks.get(hk)
+        if hp is None:
+            continue
+        for v in bm_h.verts:
+            d = (v.co - hp).length
+            # Fingers extend ~0.09-0.13 cubits forward/down from wrist joint
+            if d < 0.145 and v.co.y > hp.y - 0.025:
+                w = max(0.0, min(1.0, (v.co.y - (hp.y - 0.015)) / 0.045))
+                w *= max(0.0, min(1.0, (0.145 - d) / 0.035))
+                v.co += v.normal * (0.0022 * w)
+    bm_h.to_mesh(posed_obj.data)
+    bm_h.free()
+
     print(f"[body] height={(max(zs)-mz)*CUBIT_CM:.1f} cm, bare shoulder width={bare_sh_cm:.1f} cm, sh_z={sh_z:.3f}, neck_z={bone_landmarks['neck_01'].z:.3f}")
     set_smooth(posed_obj)
     return posed_obj, bone_landmarks
@@ -269,14 +338,21 @@ def add_sculpted_eyes_and_hair(body_obj, lm):
     head_front_y = max(head_ys)
     head_center_z = head_top - 0.095
 
-    # 1. Sculpted eyeball spheres seated inside the eye sockets
+    # 1. Sculpted eyeball spheres seated accurately inside the posed eye sockets
+    # Derive socket position from the actual posed nose tip (max local forward ly on centerline)
+    pitch_rad = math.radians(46.0)
+    cp, sp = math.cos(pitch_rad), math.sin(pitch_rad)
+    nose_pt = max(
+        [v.co for v in head_verts if abs(v.co.x) < 0.012],
+        key=lambda p: (p.y - head_center_y) * cp - (p.z - head_center_z) * sp,
+    )
     eye_objs = []
-    eye_z = head_top - 0.112
-    eye_y = head_front_y - 0.024
+    eye_y = nose_pt.y - 0.0185
+    eye_z = nose_pt.z + 0.0525
     for sx in (-1.0, 1.0):
         bpy.ops.mesh.primitive_uv_sphere_add(
-            segments=16, ring_count=12, radius=0.0115,
-            location=(sx * 0.0245, eye_y, eye_z)
+            segments=16, ring_count=12, radius=0.0105,
+            location=(sx * 0.0252, eye_y, eye_z)
         )
         eo = bpy.context.active_object
         eo.name = f"Cherub_Eye_{'L' if sx < 0 else 'R'}"
@@ -293,34 +369,33 @@ def add_sculpted_eyes_and_hair(body_obj, lm):
     bm.verts.ensure_lookup_table()
     bm.faces.ensure_lookup_table()
 
-    # Head forward pitch is ~46 deg total
-    pitch_rad = math.radians(46.0)
-    cp, sp = math.cos(pitch_rad), math.sin(pitch_rad)
+    # Head forward pitch is ~46 deg total; local (ly=forward, lz=up along skull axis)
+    # Measured landmarks in this frame: nose tip lz=0.034, eyes lz=0.065, brow lz=0.078, crown lz=0.146
+    def hairline_cutoff(ly, ax):
+        # Natural classical/ANE short hairline: full forehead, sweeping cleanly behind ears down to the nape
+        if ly >= 0.052:
+            return 0.096 - 0.016 * (min(1.0, ax / 0.065) ** 2)
+        elif ly >= 0.012:
+            t = (ly - 0.012) / 0.040
+            front_h = 0.096 - 0.016 * (min(1.0, ax / 0.065) ** 2)
+            ear_h = 0.052
+            return ear_h * (1.0 - t) + front_h * t
+        else:
+            # Sweep smoothly down the back of the skull to the nape of the neck
+            t = max(0.0, min(1.0, (ly - (-0.032)) / 0.044))
+            return -0.022 * (1.0 - t) + 0.052 * t
 
     faces_to_del = []
     for f in bm.faces:
         c = f.calc_center_median()
-        if c.z < lm["neck_01"].z + 0.02:
+        if c.z < lm["neck_01"].z + 0.015:
             faces_to_del.append(f)
             continue
-        dy = c.y - (head_center_y + 0.005)
-        dz = c.z - (head_center_z - 0.004)
+        dy = c.y - head_center_y
+        dz = c.z - head_center_z
         ly = dy * cp - dz * sp
         lz = dy * sp + dz * cp
-        ax = abs(c.x)
-
-        if ly > 0.024:
-            # Full, youthful adult hairline across forehead (never receding!)
-            hairline_z = 0.010 - 0.006 * math.cos(min(1.0, ax / 0.065) * math.pi * 0.5)
-            keep = lz >= hairline_z
-        elif ly > -0.022:
-            # Temples & sideburns framing ears
-            keep = lz >= -0.032
-        else:
-            # Full coverage down the back of the skull to the nape
-            keep = lz >= -0.065
-
-        if not keep:
+        if lz < hairline_cutoff(ly, abs(c.x)):
             faces_to_del.append(f)
 
     bmesh.ops.delete(bm, geom=faces_to_del, context="FACES")
@@ -328,30 +403,50 @@ def add_sculpted_eyes_and_hair(body_obj, lm):
     if loose:
         bmesh.ops.delete(bm, geom=loose, context="VERTS")
 
-    bm.normal_update()
-    boundary_verts = {v for v in bm.verts if v.is_boundary}
-    for v in bm.verts:
-        if v in boundary_verts:
-            v.co += v.normal * 0.0025
-        else:
-            ang = math.atan2(v.co.x, v.co.y - head_center_y)
-            wave = (
-                0.55 * math.sin(ang * 16.0 + v.co.z * 85.0)
-                + 0.30 * math.cos(v.co.x * 120.0 - v.co.y * 95.0)
-                + 0.15 * math.sin(v.co.z * 150.0)
-            )
-            thickness = 0.0155 + 0.0038 * wave
-            v.co += v.normal * thickness
-
     bm.to_mesh(hair_mesh)
     bm.free()
 
-    sol = hair_obj.modifiers.new("Solidify", "SOLIDIFY")
-    sol.thickness = 0.010
-    sol.offset = -1.0
+    # Subdivide scalp cap FIRST so carved Ancient Near Eastern hair locks have crisp, clean relief
     sub = hair_obj.modifiers.new("Subsurf", "SUBSURF")
-    sub.levels = 1
-    sub.render_levels = 1
+    sub.levels = 2
+    sub.render_levels = 2
+    apply_all_modifiers(hair_obj)
+
+    bm = bmesh.new()
+    bm.from_mesh(hair_obj.data)
+    bm.verts.ensure_lookup_table()
+    bm.normal_update()
+
+    boundary_pts = [v.co.copy() for v in bm.verts if v.is_boundary]
+    for v in bm.verts:
+        dy = v.co.y - head_center_y
+        dz = v.co.z - head_center_z
+        ly = dy * cp - dz * sp
+        lz = dy * sp + dz * cp
+        # Long, graceful taper from hairline boundary so hair hugs the head naturally (no beret/mushroom overhang!)
+        min_bd = min(((v.co - bp).length for bp in boundary_pts), default=0.05) if boundary_pts else 0.05
+        edge_t = max(0.0, min(1.0, min_bd / 0.032))
+        edge_t = edge_t * edge_t * (3.0 - 2.0 * edge_t)
+
+        # Spherical azimuth around crown vortex for radiating carved locks
+        ang = math.atan2(v.co.x, ly - 0.015)
+        dist_crown = math.hypot(v.co.x, ly - 0.015)
+        # Sculpted ANE/classical short locks: ~26 distinct fluted strands sweeping back with subtle terraced waves
+        strand_phase = ang * 13.0 + 16.0 * dist_crown * math.sin(ang) * 0.30
+        lock_ridge = abs(math.sin(strand_phase)) ** 0.70
+        wave_band = 0.5 + 0.5 * math.cos(dist_crown * 125.0 - math.sin(strand_phase * 2.0) * 0.5)
+        # Dignified close-cropped sculpted volume: fuller at crown, close-hugging at temples & nape
+        crown_full = 0.0085 + 0.0045 * max(0.0, min(1.0, (lz - 0.05) / 0.09))
+        relief = (0.0038 * lock_ridge + 0.0014 * wave_band) * (0.25 + 0.75 * edge_t)
+        thickness = 0.0012 + (crown_full - 0.0012) * edge_t + relief
+        v.co += v.normal * thickness
+
+    bm.to_mesh(hair_obj.data)
+    bm.free()
+
+    sol = hair_obj.modifiers.new("Solidify", "SOLIDIFY")
+    sol.thickness = 0.009
+    sol.offset = -1.0
     apply_all_modifiers(hair_obj)
     set_smooth(hair_obj)
 
@@ -671,40 +766,44 @@ def cubic_bezier_tangent(p0, p1, p2, p3, t):
     return 3.0 * (u ** 2) * (p1 - p0) + 6.0 * u * t * (p2 - p1) + 3.0 * (t ** 2) * (p3 - p2)
 
 
-def create_sculpted_feather(name, length, width, thickness, camber=0.07, arch=0.05, asym=0.12):
-    """Broad, sculpted, overlapping eagle-like hammered-gold feather with rachis ridge & smooth tip."""
+def create_sculpted_feather(name, length, width, thickness, camber=0.07, arch=0.05, asym=0.12, tip_start=0.52):
+    """Sculpted eagle-like hammered-gold feather with crisp rachis ridge, bevelled vanes & tapered tip."""
     bm = bmesh.new()
-    n_len = 10
+    n_len = 12
     rings = []
     for i in range(n_len + 1):
         t = i / n_len
         y = t * length
         if t < 0.12:
-            wf = 0.34 + 0.66 * math.sin((t / 0.12) * math.pi * 0.5)
-        elif t < 0.78:
-            wf = 1.0 - 0.08 * ((t - 0.12) / 0.66)
+            wf = 0.30 + 0.70 * math.sin((t / 0.12) * math.pi * 0.5)
+        elif t < tip_start:
+            wf = 1.0 - 0.10 * ((t - 0.12) / max(0.01, tip_start - 0.12))
         else:
-            u = (t - 0.78) / 0.22
-            wf = 0.92 * math.sqrt(max(0.0, 1.0 - u * u))
-        w = max(0.002, width * wf)
-        thk = thickness * (1.0 - 0.65 * t)
+            # Graceful rounded-lanceolate eagle plume tip: distinct separation without spiky needles
+            u = (t - tip_start) / max(0.01, 1.0 - tip_start)
+            wf = 0.90 * (1.0 - 0.36 * u) * math.sqrt(max(0.0, 1.0 - u * u))
+        w = max(0.0032, width * wf)
+        thk = thickness * (1.0 - 0.72 * (t ** 0.9))
 
         z_arch = math.sin(t * math.pi) * arch * length
-        x_sweep = (t ** 1.6) * asym * length * 0.30
+        x_sweep = (t ** 1.7) * asym * length * 0.34
 
-        wl = w * 0.45
-        wr = w * 0.55
+        # Asymmetric eagle vane: firmer leading edge, broader trailing vane
+        wl = w * 0.40
+        wr = w * 0.60
         cam = camber * w
+        # Crisp central rachis (quill shaft) ridge that catches golden light cleanly
+        rachis = thk * (1.35 - 0.35 * t)
 
         pts = [
-            (-wl, -cam * 0.35),
-            (-wl * 0.48, thk * 0.55 + cam * 0.35),
-            (0.0, thk * 1.12 + cam * 0.50),
-            (wr * 0.48, thk * 0.55 + cam * 0.35),
-            (wr, -cam * 0.35),
-            (wr * 0.48, -thk * 0.30 - cam * 0.10),
-            (0.0, -thk * 0.45),
-            (-wl * 0.48, -thk * 0.30 - cam * 0.10),
+            (-wl, -cam * 0.38),
+            (-wl * 0.52, thk * 0.42 + cam * 0.32),
+            (0.0, rachis + cam * 0.48),
+            (wr * 0.52, thk * 0.42 + cam * 0.32),
+            (wr, -cam * 0.38),
+            (wr * 0.52, -thk * 0.24 - cam * 0.08),
+            (0.0, -thk * 0.42),
+            (-wl * 0.52, -thk * 0.24 - cam * 0.08),
         ]
         ring = [bm.verts.new((lx + x_sweep, y, lz + z_arch)) for lx, lz in pts]
         rings.append(ring)
@@ -807,8 +906,8 @@ def build_single_wing(side_sign, back_y, sh_z):
     set_smooth(arm_obj)
     wing_objs.append(arm_obj)
 
-    def place_feather(fname, root_pos, dir_vec, normal_hint, length, width, thickness, camber=0.07, arch=0.04):
-        f_obj = create_sculpted_feather(fname, length, width, thickness, camber=camber, arch=arch, asym=s * 0.12)
+    def place_feather(fname, root_pos, dir_vec, normal_hint, length, width, thickness, camber=0.07, arch=0.04, tip_start=0.52):
+        f_obj = create_sculpted_feather(fname, length, width, thickness, camber=camber, arch=arch, asym=s * 0.12, tip_start=tip_start)
         y_ax = dir_vec.normalized()
         z_ax = normal_hint - y_ax * normal_hint.dot(y_ax)
         if z_ax.length < 1e-4:
@@ -847,11 +946,11 @@ def build_single_wing(side_sign, back_y, sh_z):
         if abs(f_dir.x) > 0.01 and (root.x * f_dir.x) > 0:
             max_len = min(max_len, max(0.11, (0.560 - abs(root.x)) / abs(f_dir.x)))
 
-        width = 0.130 - 0.026 * f
-        thick = 0.016 - 0.004 * f
+        width = 0.122 - 0.024 * f
+        thick = 0.0155 - 0.004 * f
         n_hint = Vector((s * 0.25, -0.08, 0.96)).normalized()
-        root_shingled = root + n_hint * (-0.004 * i)
-        place_feather(f"Prim_{'R' if s>0 else 'L'}_{i}", root_shingled, f_dir, n_hint, max_len, width, thick, camber=0.07, arch=0.03)
+        root_shingled = root + n_hint * (-0.0045 * i)
+        place_feather(f"Prim_{'R' if s>0 else 'L'}_{i}", root_shingled, f_dir, n_hint, max_len, width, thick, camber=0.075, arch=0.032, tip_start=0.56)
 
     # --- TIER 2: 14 Broad Secondary Flight Feathers (rich golden plumage down-and-back) ---
     n_sec = 14
@@ -871,8 +970,8 @@ def build_single_wing(side_sign, back_y, sh_z):
             length = min(length, max(0.14, (root.y - (-0.32)) / (-f_dir.y)))
 
         n_hint = Vector((s * 0.75, -0.30, 0.58)).normalized()
-        root_shingled = root + n_hint * (-0.0035 * i)
-        place_feather(f"Sec_{'R' if s>0 else 'L'}_{i}", root_shingled, f_dir, n_hint, length, 0.132, 0.017, camber=0.08, arch=0.045)
+        root_shingled = root + n_hint * (-0.0040 * i)
+        place_feather(f"Sec_{'R' if s>0 else 'L'}_{i}", root_shingled, f_dir, n_hint, length, 0.124, 0.0165, camber=0.085, arch=0.048, tip_start=0.60)
 
     # --- TIER 3: 16 Greater Coverts (shingled tightly over wing arm & feather bases) ---
     n_gc = 16
@@ -897,7 +996,7 @@ def build_single_wing(side_sign, back_y, sh_z):
 
         n_hint = Vector((s * 0.62, -0.18, 0.76)).normalized()
         root_out = root + n_hint * (0.016 - 0.0015 * i)
-        place_feather(f"GCov_{'R' if s>0 else 'L'}_{i}", root_out, f_dir, n_hint, length, 0.118, 0.015, camber=0.09, arch=0.035)
+        place_feather(f"GCov_{'R' if s>0 else 'L'}_{i}", root_out, f_dir, n_hint, length, 0.106, 0.014, camber=0.09, arch=0.035, tip_start=0.56)
 
     # --- TIER 4: 18 Median & Lesser Coverts (dense plumage wrapping leading edge & scapular root) ---
     n_mc = 18
@@ -1004,16 +1103,36 @@ def generate_uvs(obj):
                 uv_layer[li].uv = (co.x * scale, co.y * scale)
 
 
-def decimate_to_tris(obj, target_tris):
+def decimate_to_tris(obj, target_tris, protect_z_min=None):
     cur_tris = sum(max(1, len(p.vertices) - 2) for p in obj.data.polygons)
     if cur_tris <= target_tris:
         return
     ratio = max(0.08, min(1.0, target_tris / cur_tris))
+    vg_name = None
+    if protect_z_min is not None:
+        # Weight non-head/non-hand regions higher for decimation so face, hair & hands keep crisp detail
+        vg = obj.vertex_groups.new(name="DecimateAllow")
+        vg_name = vg.name
+        for v in obj.data.vertices:
+            # Protect head (z >= protect_z_min) and hands (front waist area)
+            is_head = v.co.z >= protect_z_min
+            is_hand = (0.58 <= v.co.z <= 0.80 and v.co.y >= 0.20)
+            if is_head:
+                vg.add([v.index], 0.12, "REPLACE")
+            elif is_hand:
+                vg.add([v.index], 0.25, "REPLACE")
+            else:
+                vg.add([v.index], 1.0, "REPLACE")
     mod = obj.modifiers.new("Decimate", "DECIMATE")
     mod.decimate_type = "COLLAPSE"
     mod.ratio = ratio
+    if vg_name:
+        mod.vertex_group = vg_name
+        mod.vertex_group_factor = 1.0
     bpy.context.view_layer.objects.active = obj
     bpy.ops.object.modifier_apply(modifier=mod.name)
+    if vg_name and vg_name in obj.vertex_groups:
+        obj.vertex_groups.remove(obj.vertex_groups[vg_name])
     set_smooth(obj)
 
 
@@ -1077,7 +1196,7 @@ def export_lod(body_src, wings_src, body_tris, wings_tris, out_path):
     b = dup(body_src, "Cherub_Body")
     w = dup(wings_src, "Cherub_Wings")
 
-    decimate_to_tris(b, body_tris)
+    decimate_to_tris(b, body_tris, protect_z_min=1.03)
     decimate_to_tris(w, wings_tris)
 
     generate_uvs(b)
@@ -1218,6 +1337,7 @@ def render_cycles_tests(body_src, wings_src, out_dir):
         ("cycles-02-side-profile.png",  (3.60, 0.0,   0.98), (0.0, 0.0, 0.88)),
         ("cycles-03-top-canopy.png",    (0.01, -0.05, 4.20), (0.0, 0.0, 0.85)),
         ("cycles-04-closeup-face.png",  (0.68, -0.15, 1.24), (0.0, -0.78, 1.08)),
+        ("cycles-05-face-front.png",    (0.32, -0.12, 0.96), (0.0, -0.52, 1.15)),
     ]
     for fname, loc, target in views:
         cam.location = loc
@@ -1253,7 +1373,7 @@ def main():
     measure_cherub(full_body, wings, lm)
 
     export_lod(full_body, wings, body_tris=15000, wings_tris=13000, out_path=os.path.join(OUT_DIR, "cherub-high.glb"))
-    export_lod(full_body, wings, body_tris=5600,  wings_tris=4600,  out_path=os.path.join(OUT_DIR, "cherub-low.glb"))
+    export_lod(full_body, wings, body_tris=7600,  wings_tris=5000,  out_path=os.path.join(OUT_DIR, "cherub-low.glb"))
 
     if render_dir:
         render_cycles_tests(full_body, wings, render_dir)
