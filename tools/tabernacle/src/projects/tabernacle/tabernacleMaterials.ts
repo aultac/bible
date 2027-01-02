@@ -162,7 +162,7 @@ export function createAcaciaWoodTextures(): {
   };
 }
 
-/** Hearth-baked fine-flour flatbread crust texture with flour dusting and blisters */
+/** Hearth-baked fine-flour flatbread crust texture (horizontally seamless for LatheGeometry UVs) */
 export function createBakedBreadTextures(): {
   readonly map: THREE.CanvasTexture;
   readonly bumpMap: THREE.CanvasTexture;
@@ -174,13 +174,14 @@ export function createBakedBreadTextures(): {
   diffCanvas.height = size;
   const ctx = diffCanvas.getContext("2d")!;
 
-  // Warm golden-tan hearth crust gradient (darker toasted rim, lighter floured crown)
-  const rad = ctx.createRadialGradient(size * 0.5, size * 0.5, size * 0.08, size * 0.5, size * 0.5, size * 0.52);
-  rad.addColorStop(0.0, "#ddb578");
-  rad.addColorStop(0.55, "#c58f4c");
-  rad.addColorStop(0.88, "#9e6830");
-  rad.addColorStop(1.0, "#7c4e22");
-  ctx.fillStyle = rad;
+  // Vertical baked-crust gradient along V (bottom=pale hearth floor, side=golden tan, top=rich toasted crown)
+  const vGrad = ctx.createLinearGradient(0, size, 0, 0);
+  vGrad.addColorStop(0.0, "#b88448");
+  vGrad.addColorStop(0.28, "#d4a666");
+  vGrad.addColorStop(0.62, "#c6904c");
+  vGrad.addColorStop(0.86, "#ae7434");
+  vGrad.addColorStop(1.0, "#c89756");
+  ctx.fillStyle = vGrad;
   ctx.fillRect(0, 0, size, size);
 
   const bumpCanvas = document.createElement("canvas");
@@ -191,48 +192,31 @@ export function createBakedBreadTextures(): {
   bCtx.fillRect(0, 0, size, size);
 
   const rand = seededRandom(55109);
-  // Subtle toasted oven blisters and fine flour speckles
-  for (let i = 0; i < 420; i++) {
+  // Tileable oven blisters and fine flour dusting (wrapped across X so seam is invisible)
+  for (let i = 0; i < 480; i++) {
     const x = rand() * size;
     const y = rand() * size;
-    const r = 1.5 + rand() * 5.5;
-    if (rand() < 0.35) {
-      ctx.fillStyle = "rgba(246, 232, 202, 0.22)";
-      bCtx.fillStyle = "rgba(195, 195, 195, 0.25)";
-    } else {
-      ctx.fillStyle = "rgba(108, 62, 24, 0.16)";
-      bCtx.fillStyle = "rgba(90, 90, 90, 0.25)";
-    }
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-    bCtx.beginPath();
-    bCtx.arc(x, y, r * 0.9, 0, Math.PI * 2);
-    bCtx.fill();
-  }
-
-  // Subtle decorative hearth-docking pricks across the top
-  ctx.fillStyle = "rgba(95, 55, 22, 0.35)";
-  bCtx.fillStyle = "rgba(45, 45, 45, 0.5)";
-  for (let ring = 1; ring <= 2; ring++) {
-    const count = ring * 6;
-    const dist = ring * 34;
-    for (let k = 0; k < count; k++) {
-      const a = (k / count) * Math.PI * 2 + ring * 0.3;
-      const px = size * 0.5 + Math.cos(a) * dist;
-      const py = size * 0.5 + Math.sin(a) * dist;
+    const r = 1.5 + rand() * 5.0;
+    const isFlour = rand() < 0.36;
+    ctx.fillStyle = isFlour ? "rgba(246, 232, 202, 0.20)" : "rgba(104, 58, 22, 0.14)";
+    bCtx.fillStyle = isFlour ? "rgba(195, 195, 195, 0.24)" : "rgba(92, 92, 92, 0.24)";
+    for (const ox of [-size, 0, size]) {
       ctx.beginPath();
-      ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+      ctx.arc(x + ox, y, r, 0, Math.PI * 2);
       ctx.fill();
       bCtx.beginPath();
-      bCtx.arc(px, py, 2.4, 0, Math.PI * 2);
+      bCtx.arc(x + ox, y, r * 0.9, 0, Math.PI * 2);
       bCtx.fill();
     }
   }
 
   const map = new THREE.CanvasTexture(diffCanvas);
   map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = THREE.RepeatWrapping;
+  map.wrapT = THREE.ClampToEdgeWrapping;
   const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.wrapT = THREE.ClampToEdgeWrapping;
 
   return {
     map,

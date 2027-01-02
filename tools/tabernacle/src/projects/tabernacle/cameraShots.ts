@@ -108,8 +108,8 @@ export function resolveItemCameraShot(
       return {
         isInterior: true,
         cameraPose: {
-          position: [tableX + 1.25, ty + 1.08, tableZ + 1.58],
-          target: [tableX, ty + 0.44, tableZ],
+          position: [tableX + 1.45, ty + 1.28, tableZ + 1.98],
+          target: [tableX + 0.16, ty + 0.45, tableZ],
           fov: 38
         }
       };
@@ -117,8 +117,8 @@ export function resolveItemCameraShot(
       return {
         isInterior: true,
         cameraPose: {
-          position: [tableX + 0.92, ty + 1.06, tableZ + 1.08],
-          target: [tableX + 0.05, ty + 0.69, tableZ],
+          position: [tableX + 1.15, ty + 1.24, tableZ + 1.45],
+          target: [tableX + 0.14, ty + 0.68, tableZ],
           fov: 34
         }
       };
@@ -127,8 +127,8 @@ export function resolveItemCameraShot(
       return {
         isInterior: true,
         cameraPose: {
-          position: [tableX + 0.98, ty + 0.72, tableZ + 1.12],
-          target: [tableX + 0.14, ty + 0.58, tableZ + 0.15],
+          position: [tableX + 1.12, ty + 0.78, tableZ + 1.38],
+          target: [tableX + 0.18, ty + 0.56, tableZ + 0.12],
           fov: 34
         }
       };
@@ -137,8 +137,8 @@ export function resolveItemCameraShot(
       return {
         isInterior: true,
         cameraPose: {
-          position: [tableX + 0.88, ty + 0.64, tableZ + 0.96],
-          target: [tableX + 0.36, ty + 0.56, tableZ + 0.22],
+          position: [tableX + 1.02, ty + 0.68, tableZ + 1.14],
+          target: [tableX + 0.32, ty + 0.55, tableZ + 0.18],
           fov: 32
         }
       };
@@ -148,8 +148,8 @@ export function resolveItemCameraShot(
       return {
         isInterior: true,
         cameraPose: {
-          position: [tableX + 1.65, ty + 1.02, tableZ + 1.95],
-          target: [tableX, ty + 0.48, tableZ + 0.06],
+          position: [tableX + 1.75, ty + 1.18, tableZ + 2.28],
+          target: [tableX + 0.18, ty + 0.48, tableZ + 0.05],
           fov: 38
         }
       };
@@ -161,8 +161,8 @@ export function resolveItemCameraShot(
       return {
         isInterior: true,
         cameraPose: {
-          position: [tableX + 0.88, ty + 1.16, tableZ + 0.95],
-          target: [tableX + 0.18, ty + 0.74, tableZ],
+          position: [tableX + 1.08, ty + 1.38, tableZ + 1.18],
+          target: [tableX + 0.30, ty + 0.78, tableZ],
           fov: 34
         }
       };
@@ -170,8 +170,8 @@ export function resolveItemCameraShot(
       return {
         isInterior: true,
         cameraPose: {
-          position: [tableX + 1.15, ty + 1.24, tableZ + 1.48],
-          target: [tableX - 0.04, ty + 0.66, tableZ],
+          position: [tableX + 1.38, ty + 1.44, tableZ + 1.92],
+          target: [tableX + 0.18, ty + 0.68, tableZ],
           fov: 36
         }
       };
@@ -183,8 +183,8 @@ export function resolveItemCameraShot(
       return {
         isInterior: true,
         cameraPose: {
-          position: [lampX + 0.78, ly + 0.48, lampZ - 1.05],
-          target: [lampX, ly + 0.20, lampZ],
+          position: [lampX + 0.78, ly + 0.52, lampZ - 1.18],
+          target: [lampX - 0.12, ly + 0.22, lampZ],
           fov: 36
         }
       };
@@ -193,8 +193,8 @@ export function resolveItemCameraShot(
       return {
         isInterior: true,
         cameraPose: {
-          position: [lampX + 0.95, ly + 0.95, lampZ - 1.65],
-          target: [lampX, ly + 0.72, lampZ],
+          position: [lampX + 0.92, ly + 0.98, lampZ - 1.85],
+          target: [lampX - 0.16, ly + 0.72, lampZ],
           fov: 38
         }
       };
@@ -202,8 +202,8 @@ export function resolveItemCameraShot(
       return {
         isInterior: true,
         cameraPose: {
-          position: [lampX + 0.95, ly + 1.08, lampZ - 1.95],
-          target: [lampX, ly + 0.86, lampZ],
+          position: [lampX + 0.95, ly + 1.08, lampZ - 2.15],
+          target: [lampX - 0.18, ly + 0.86, lampZ],
           fov: 38
         }
       };
@@ -211,8 +211,8 @@ export function resolveItemCameraShot(
       return {
         isInterior: true,
         cameraPose: {
-          position: [lampX + 0.68, ly + 1.02, lampZ - 0.92],
-          target: [lampX + 0.30, ly + 0.92, lampZ],
+          position: [lampX + 0.68, ly + 1.02, lampZ - 0.98],
+          target: [lampX + 0.20, ly + 0.92, lampZ],
           fov: 32
         }
       };
@@ -220,8 +220,8 @@ export function resolveItemCameraShot(
       return {
         isInterior: true,
         cameraPose: {
-          position: [lampX - 0.68, ly + 1.02, lampZ - 0.92],
-          target: [lampX - 0.30, ly + 0.92, lampZ],
+          position: [lampX - 0.68, ly + 1.02, lampZ - 0.98],
+          target: [lampX - 0.36, ly + 0.92, lampZ],
           fov: 32
         }
       };
@@ -230,8 +230,8 @@ export function resolveItemCameraShot(
       return {
         isInterior: true,
         cameraPose: {
-          position: [lampX + 0.42, ly + 0.82, lampZ - 0.82],
-          target: [lampX, ly + 0.74, lampZ],
+          position: [lampX + 0.44, ly + 0.86, lampZ - 0.88],
+          target: [lampX - 0.08, ly + 0.76, lampZ],
           fov: 32
         }
       };
@@ -239,8 +239,8 @@ export function resolveItemCameraShot(
       return {
         isInterior: true,
         cameraPose: {
-          position: [lampX + 1.08, ly + 1.02, lampZ - 1.98],
-          target: [lampX, ly + 0.76, lampZ],
+          position: [lampX + 1.05, ly + 1.05, lampZ - 2.18],
+          target: [lampX - 0.18, ly + 0.76, lampZ],
           fov: 38
         }
       };
@@ -249,8 +249,8 @@ export function resolveItemCameraShot(
       return {
         isInterior: true,
         cameraPose: {
-          position: [lampX + 0.72, ly + 1.54, lampZ - 1.25],
-          target: [lampX, ly + 1.32, lampZ - 0.04],
+          position: [lampX + 0.72, ly + 1.62, lampZ - 1.38],
+          target: [lampX - 0.12, ly + 1.32, lampZ - 0.04],
           fov: 34
         }
       };
@@ -258,8 +258,8 @@ export function resolveItemCameraShot(
       return {
         isInterior: true,
         cameraPose: {
-          position: [lampX + 0.78, ly + 0.46, lampZ - 0.72],
-          target: [lampX + 0.30, ly + 0.05, lampZ - 0.08],
+          position: [lampX + 0.86, ly + 0.52, lampZ - 0.78],
+          target: [lampX + 0.24, ly + 0.06, lampZ - 0.08],
           fov: 32
         }
       };
@@ -267,8 +267,8 @@ export function resolveItemCameraShot(
       return {
         isInterior: true,
         cameraPose: {
-          position: [lampX + 1.15, ly + 1.05, lampZ - 2.15],
-          target: [lampX + 0.04, ly + 0.76, lampZ],
+          position: [lampX + 1.16, ly + 1.06, lampZ - 2.68],
+          target: [lampX - 0.24, ly + 0.78, lampZ],
           fov: 38
         }
       };

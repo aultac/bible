@@ -124,8 +124,8 @@ export const tabernacleProject: ProjectDefinition = {
           label: "Table for Bread",
           description: "Close-up of the Table for the Bread of the Presence on the north side of the Holy Place",
           cameraPose: {
-            position: [-5.65, 1.24, -0.52],
-            target: [-6.84, 0.66, -2.0],
+            position: [-5.42, 1.44, -0.08],
+            target: [-6.62, 0.68, -2.0],
             fov: 36
           }
         },
@@ -134,8 +134,8 @@ export const tabernacleProject: ProjectDefinition = {
           label: "Golden Lampstand",
           description: "Close-up of the Golden Lampstand on the south side of the Holy Place",
           cameraPose: {
-            position: [-5.65, 1.05, -0.15],
-            target: [-6.76, 0.76, 2.0],
+            position: [-5.64, 1.06, -0.68],
+            target: [-7.04, 0.78, 2.0],
             fov: 38
           }
         },
@@ -144,9 +144,9 @@ export const tabernacleProject: ProjectDefinition = {
           label: "Sanctuary Furniture",
           description: "Overview of the Ark (west), Table (north), and Golden Lampstand (south) in position",
           cameraPose: {
-            position: [-2.2, 3.1, 4.4],
-            target: [-9.8, 0.75, 0.0],
-            fov: 40
+            position: [1.2, 3.15, 0.9],
+            target: [-9.6, 0.78, -0.55],
+            fov: 44
           }
         },
         {
