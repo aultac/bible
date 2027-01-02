@@ -773,8 +773,17 @@ def build_garment_and_fillet(body_obj, lm):
         g.index for g in body_obj.vertex_groups
         if g.name.startswith(("upperarm_", "lowerarm_", "hand_", "index_", "middle_", "ring_", "pinky_", "thumb_"))
     }
+    head_vg = body_obj.vertex_groups.get("head")
+    head_group = head_vg.index if head_vg is not None else None
     for f in bm_u.faces:
         c = f.calc_center_median()
+        # 003h: the bowed head brings the underside of the chin below the tunic's
+        # upper height limit and forward of the collar cut. Build the tunic only
+        # from the torso and sleeves, never from the head, so no detached tab of
+        # cloth remains under the chin.
+        if head_group is not None and all(v[dl_u].get(head_group, 0.0) >= 0.5 for v in f.verts):
+            del_u.append(f)
+            continue
         # Modest round collar right at the base of the neck (covers BOTH shoulders & trapezius completely!)
         dist_from_neck = math.hypot(c.x, c.y - lm["neck_01"].y)
         collar_cut = neck_z + 0.055 - (0.022 if (c.y > lm["neck_01"].y + 0.015 and abs(c.x) < 0.06) else 0.0)
