@@ -483,6 +483,113 @@ def create_mpfb_guardian():
                 moved = base + rot @ rel + shift * fade
                 v.co = v.co.lerp(moved, ww)
 
+    # Preserve the previous skirt fit and cloth simulation despite the arm correction.
+    original_y = [v.co.y for v in posed_obj.data.vertices]
+
+    # 003g: the bones are collinear, but the skin swings forward toward the elbow
+    # and the forearm returns backward, which reads as hyperextension. Correct the
+    # visible centerline after sculpting, preserving muscle volume and palm direction.
+    # Translate cross-sections in the sagittal plane only, as a smooth function of
+    # distance along the arm; the shoulder and the rest of the body stay fixed.
+    for side in ("l", "r"):
+        sh = bone_landmarks[f"upperarm_{side}"]
+        el = bone_landmarks[f"lowerarm_{side}"]
+        axis = (el - sh).normalized()
+        length = (el - sh).length
+        arm_names = [n for n in vg_idx if n.endswith(f"_{side}") and n.startswith(
+            ("upperarm_", "lowerarm_", "hand_", "index_", "middle_", "ring_", "pinky_", "thumb_"))]
+        weights = {v.index: min(1.0, group_weight(v, arm_names)) for v in posed_obj.data.vertices}
+        mesh = posed_obj.data
+
+        def section(t):
+            origin = sh + axis * (t * length)
+            ys = []
+            for e in mesh.edges:
+                ia, ib = e.vertices
+                if weights[ia] < 0.5 or weights[ib] < 0.5:
+                    continue
+                pa, pb = mesh.vertices[ia].co, mesh.vertices[ib].co
+                da, db = (pa - origin).dot(axis), (pb - origin).dot(axis)
+                if da * db <= 0.0 and abs(da - db) > 1e-9:
+                    ys.append((pa + (pb - pa) * (da / (da - db))).y)
+            return (0.5 * (min(ys) + max(ys))) if ys else origin.y
+
+        samples = [i / 10.0 for i in range(0, 21)]
+        centers = [section(t) for t in samples]
+        smoothed = [centers[0]] + [
+            0.25 * centers[i - 1] + 0.5 * centers[i] + 0.25 * centers[i + 1]
+            for i in range(1, len(centers) - 1)
+        ] + [centers[-1]]
+
+        # Linear fit of the upper arm's visible direction, independent of bone offsets.
+        def fit(indices):
+            mt = sum(samples[i] for i in indices) / len(indices)
+            my = sum(smoothed[i] for i in indices) / len(indices)
+            slope = sum((samples[i] - mt) * (smoothed[i] - my) for i in indices) / sum(
+                (samples[i] - mt) ** 2 for i in indices)
+            return mt, my, slope
+
+        ut, uy, us = fit([2, 3, 4, 5, 6, 7, 8, 9])
+        # Bring the upper arm back toward the line of the torso, about halfway.
+        upper_slope = us * 0.40
+        anchor_t = 0.15
+        anchor_y = uy + us * (anchor_t - ut)
+        elbow_y = anchor_y + upper_slope * (1.0 - anchor_t)
+        flexion = math.radians(6.0)
+        upper_angle = math.atan(upper_slope / length)
+        fore_slope = length * math.tan(upper_angle + flexion)
+
+        def interp(t, values):
+            if t <= 0.0:
+                return values[0]
+            if t >= 2.0:
+                return values[-1]
+            q = t * 10.0
+            i = min(len(values) - 2, int(q))
+            f = q - i
+            return values[i] * (1.0 - f) + values[i + 1] * f
+
+        corrections = []
+        fore_fit = fit([11, 12, 13, 14, 15, 16, 17, 18, 19])
+        ft, fy, fs = fore_fit
+        for i, t in enumerate(samples):
+            if t <= 1.0:
+                current = uy + us * (t - ut)
+            else:
+                current = fy + fs * (t - ft)
+            # Smoothly blend the fitted segments through the elbow.
+            blend = smoothstep(0.80, 1.20, t)
+            current = (uy + us * (t - ut)) * (1.0 - blend) + (fy + fs * (t - ft)) * blend
+            if t <= 1.0:
+                target = anchor_y + upper_slope * (t - anchor_t)
+            else:
+                target = elbow_y + fore_slope * (t - 1.0)
+            fade = smoothstep(0.0, 0.55, t)
+            corrections.append((target - current) * fade)
+
+        for v in mesh.vertices:
+            w = weights[v.index]
+            if w <= 0.0:
+                continue
+            w = smoothstep(0.10, 0.75, w)
+            t = (v.co - sh).dot(axis) / length
+            dy = interp(t, corrections)
+            if t > 2.0:
+                # Continue the same straight line through the hand, preserving its shape.
+                dy += (fore_slope - fs) * (t - 2.0)
+            c = interp(min(t, 2.0), smoothed)
+            # Restore some thickness across the pinched elbow transition.
+            fill = 0.28 * math.exp(-0.5 * ((t - 0.76) / 0.16) ** 2)
+            v.co.y += w * (dy + (v.co.y - c) * fill)
+        print(f"[003g] {side} upper slope {math.degrees(math.atan(us/length)):.1f} -> "
+              f"{math.degrees(upper_angle):.1f} deg, forearm -> "
+              f"{math.degrees(upper_angle + flexion):.1f} deg; "
+              f"elbow shift {corrections[10]*CUBIT_CM:.2f} cm, wrist shift {corrections[20]*CUBIT_CM:.2f} cm")
+    posed_obj.data.update()
+    attr = posed_obj.data.attributes.new("skirt_original_y", "FLOAT", "POINT")
+    for i, a in enumerate(attr.data):
+        a.value = original_y[i]
+
     print(f"[body] height={(max(zs)-mz)*CUBIT_CM:.1f} cm, bare shoulder width={bare_sh_cm:.1f} cm, sh_z={sh_z:.3f}, neck_z={bone_landmarks['neck_01'].z:.3f}")
     set_smooth(posed_obj)
     return posed_obj, bone_landmarks
@@ -644,7 +751,9 @@ def build_garment_and_fillet(body_obj, lm):
 
     waist_z = lm["spine_02"].z - 0.015      # ~0.78 cubits
     neck_z = lm["neck_01"].z                # ~1.07 cubits
-    SLEEVE_RAISE = 0.125   # 003f: shorter sleeves (mid-upper-arm) so biceps/triceps read
+    # 003g: hem at about 18% of the way from shoulder to elbow, exposing biceps and triceps.
+    SLEEVE_RAISE = (lm["upperarm_l"].z - lm["lowerarm_l"].z) * (1.0 - 0.18)
+    PREVIOUS_SLEEVE_RAISE = 0.125
     elbow_z = lm["lowerarm_l"].z            # ~0.83 cubits
 
     # --- 1. UPPER TUNIC & SHORT SLEEVES (covering BOTH shoulders cleanly!) ---
@@ -659,6 +768,11 @@ def build_garment_and_fillet(body_obj, lm):
     # Keep torso, BOTH shoulders, and upper arms down to just above the elbow (short sleeves!)
     # and down to slightly below the waist sash (waist_z - 0.04)
     del_u = []
+    dl_u = bm_u.verts.layers.deform.verify()
+    sleeve_arm_groups = {
+        g.index for g in body_obj.vertex_groups
+        if g.name.startswith(("upperarm_", "lowerarm_", "hand_", "index_", "middle_", "ring_", "pinky_", "thumb_"))
+    }
     for f in bm_u.faces:
         c = f.calc_center_median()
         # Modest round collar right at the base of the neck (covers BOTH shoulders & trapezius completely!)
@@ -674,16 +788,69 @@ def build_garment_and_fillet(body_obj, lm):
         if c.z < waist_z - 0.085:
             del_u.append(f)
             continue
-        # Sleeves: cut cleanly at mid-bicep/just above elbow so forearms & hands emerge naturally!
-        if abs(c.x) > 0.132 and c.z < elbow_z + SLEEVE_RAISE:
+        # Sleeves: remove the arm below a plane across the upper arm. The cutting
+        # plane bisects whole faces below, giving a clean hem.
+        sleeve_side = "l" if c.x < 0.0 else "r"
+        sh_s = lm[f"upperarm_{sleeve_side}"]
+        axis_s = (lm[f"lowerarm_{sleeve_side}"] - sh_s).normalized()
+        arm_fraction = (c - sh_s).dot(axis_s) / (lm[f"lowerarm_{sleeve_side}"] - sh_s).length
+        face_arm = sum(
+            w for v in f.verts for gi, w in v[dl_u].items() if gi in sleeve_arm_groups
+        ) / max(1, len(f.verts))
+        if face_arm > 0.45 and arm_fraction > 0.18:
+            # Faces crossing the plane are trimmed after this loop.
+            if all((v.co - sh_s).dot(axis_s) / (lm[f"lowerarm_{sleeve_side}"] - sh_s).length > 0.18 for v in f.verts):
+                del_u.append(f)
+                continue
+            continue
+        if abs(c.x) > 0.132 and c.z < elbow_z + PREVIOUS_SLEEVE_RAISE:
             del_u.append(f)
             continue
         # Remove only lateral forearms/hands protruding in front (NEVER the central belly!)
-        if abs(c.x) > 0.095 and c.y > lm["spine_02"].y + 0.095 and c.z < elbow_z + SLEEVE_RAISE + 0.010:
+        if abs(c.x) > 0.095 and c.y > lm["spine_02"].y + 0.095 and c.z < elbow_z + PREVIOUS_SLEEVE_RAISE + 0.010:
             del_u.append(f)
             continue
 
     bmesh.ops.delete(bm_u, geom=del_u, context="FACES")
+    for side, sign in (("l", -1.0), ("r", 1.0)):
+        sh_s = lm[f"upperarm_{side}"]
+        el_s = lm[f"lowerarm_{side}"]
+        axis_s = (el_s - sh_s).normalized()
+        cut = sh_s + (el_s - sh_s) * 0.18
+        length_s = (el_s - sh_s).length
+        # Select only the outer arm region around the sleeve, leaving the torso intact.
+        local_faces = []
+        for f in bm_u.faces:
+            if f.calc_center_median().x * sign <= 0.0:
+                continue
+            ws = [
+                sum(w for gi, w in v[dl_u].items() if gi in sleeve_arm_groups)
+                for v in f.verts
+            ]
+            ts = [(v.co - sh_s).dot(axis_s) / length_s for v in f.verts]
+            if sum(ws) / len(ws) > 0.30 and min(ts) < 0.30 and max(ts) > 0.06:
+                local_faces.append(f)
+        local_edges = list({e for f in local_faces for e in f.edges})
+        local_verts = list({v for f in local_faces for v in f.verts})
+        bmesh.ops.bisect_plane(
+            bm_u, geom=local_verts + local_edges + local_faces,
+            dist=1e-6, plane_co=cut, plane_no=axis_s,
+            clear_inner=False, clear_outer=False,
+        )
+        remove_s = []
+        for f in bm_u.faces:
+            c = f.calc_center_median()
+            if c.x * sign <= 0.0:
+                continue
+            fw = sum(
+                sum(w for gi, w in v[dl_u].items() if gi in sleeve_arm_groups)
+                for v in f.verts
+            ) / len(f.verts)
+            if (c - sh_s).dot(axis_s) / length_s > 0.18 and (
+                fw > 0.45 or (abs(c.x) > 0.132 and c.z < elbow_z + PREVIOUS_SLEEVE_RAISE)
+            ):
+                remove_s.append(f)
+        bmesh.ops.delete(bm_u, geom=remove_s, context="FACES")
     loose_u = [v for v in bm_u.verts if len(v.link_faces) == 0]
     if loose_u:
         bmesh.ops.delete(bm_u, geom=loose_u, context="VERTS")
@@ -710,7 +877,11 @@ def build_garment_and_fillet(body_obj, lm):
     set_smooth(upper_obj)
 
     # --- 2. FULL-LENGTH SKIRT VIA BLENDER CLOTH SIMULATION ---
-    verts = [v.co for v in body_obj.data.vertices]
+    original_attr = body_obj.data.attributes.get("skirt_original_y")
+    verts = [
+        Vector((v.co.x, original_attr.data[v.index].value, v.co.z)) if original_attr else v.co.copy()
+        for v in body_obj.data.vertices
+    ]
 
     def slice_bounds(z_val, band=0.045):
         # Strictly exclude forearms/hands near waist by filtering Y near the spine/leg axis
@@ -776,6 +947,10 @@ def build_garment_and_fillet(body_obj, lm):
     collider = body_obj.copy()
     collider.data = body_obj.data.copy()
     collider.name = "Cherub_SkirtCollider"
+    if original_attr:
+        for v in collider.data.vertices:
+            v.co = verts[v.index]
+        collider.data.update()
     bpy.context.collection.objects.link(collider)
     bm_c = bmesh.new()
     bm_c.from_mesh(collider.data)
@@ -828,6 +1003,10 @@ def build_garment_and_fillet(body_obj, lm):
 
     bpy.data.objects.remove(skirt_obj, do_unlink=True)
     bpy.data.objects.remove(collider, do_unlink=True)
+    for mesh_tmp in (body_obj.data, upper_obj.data):
+        a_tmp = mesh_tmp.attributes.get("skirt_original_y")
+        if a_tmp is not None:
+            mesh_tmp.attributes.remove(a_tmp)
     scene.frame_set(1)
 
     sm_s = baked_skirt.modifiers.new("Smooth", "SMOOTH")
@@ -924,6 +1103,10 @@ def build_garment_and_fillet(body_obj, lm):
         g.index for g in body_obj.vertex_groups
         if g.name.startswith(("hand_", "index_", "middle_", "ring_", "pinky_", "thumb_", "lowerarm_"))
     }
+    skin_arm_groups = {
+        g.index for g in body_obj.vertex_groups
+        if g.name.startswith(("upperarm_", "lowerarm_", "hand_"))
+    }
     bm_b = bmesh.new()
     bm_b.from_mesh(body_obj.data)
     dl_b = bm_b.verts.layers.deform.verify()
@@ -932,6 +1115,17 @@ def build_garment_and_fillet(body_obj, lm):
     for f in bm_b.faces:
         c = f.calc_center_median()
         if 0.055 < c.z < neck_z - 0.025:
+            # Keep the upper arm well underneath the shortened sleeve so no gap opens.
+            skin_side = "l" if c.x < 0.0 else "r"
+            skin_sh = lm[f"upperarm_{skin_side}"]
+            skin_axis = lm[f"lowerarm_{skin_side}"] - skin_sh
+            skin_t = (c - skin_sh).dot(skin_axis) / skin_axis.length_squared
+            if skin_t > 0.02:
+                skin_w = sum(
+                    w for v in f.verts for gi, w in v[dl_b].items() if gi in skin_arm_groups
+                ) / len(f.verts)
+                if skin_w > 0.45:
+                    continue
             # Keep forearms & hands cleanly emerging from the short sleeves!
             if abs(c.x) > 0.135 and c.z < elbow_z + SLEEVE_RAISE + 0.020:
                 continue
