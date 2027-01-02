@@ -8,3 +8,5 @@ dist/
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+__pycache__/
+*.py[cod]

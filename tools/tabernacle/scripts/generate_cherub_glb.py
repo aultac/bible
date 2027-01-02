@@ -133,6 +133,14 @@ def create_mpfb_guardian():
         ("torso/measure-shoulder-dist-incr.target.gz", 0.30),
         ("torso/torso-muscle-pectoral-incr.target.gz", 0.45),
         ("torso/torso-muscle-dorsi-incr.target.gz", 0.45),
+        # Muscular guardian arms (003e): deltoids, biceps/triceps and forearms only;
+        # torso, shoulders-width macro and overall proportions unchanged
+        ("arms/l-upperarm-shoulder-muscle-incr.target.gz", 0.85),
+        ("arms/r-upperarm-shoulder-muscle-incr.target.gz", 0.85),
+        ("arms/l-upperarm-muscle-incr.target.gz", 0.90),
+        ("arms/r-upperarm-muscle-incr.target.gz", 0.90),
+        ("arms/l-lowerarm-muscle-incr.target.gz", 0.80),
+        ("arms/r-lowerarm-muscle-incr.target.gz", 0.80),
     ]
     for rel, weight in targets:
         full = os.path.join(tdir, rel)
@@ -163,16 +171,45 @@ def create_mpfb_guardian():
     rot_bone_world("calf_l",  ry_deg=2.8)
     rot_bone_world("calf_r",  ry_deg=-2.8)
 
-    # Solemn guarding arm pose: upper arms lowered cleanly along the sides,
-    # forearms angled calmly down-and-forward with hands resting near front of belted tunic
+    # Military attention (003e): upper arms close to the torso, elbows nearly straight,
+    # forearms continuing straight down, hands hanging at the outer thighs with palms
+    # facing the body. Upper-arm angles are unchanged from 003d.
     rot_bone_world("clavicle_l", ry_deg=5.0)
     rot_bone_world("clavicle_r", ry_deg=-5.0)
-    rot_bone_world("upperarm_l", rx_deg=-4.0,  ry_deg=44.0, rz_deg=-4.0)
-    rot_bone_world("upperarm_r", rx_deg=-4.0,  ry_deg=-44.0, rz_deg=4.0)
-    rot_bone_world("lowerarm_l", rx_deg=-14.0, ry_deg=8.0,  rz_deg=-10.0)
-    rot_bone_world("lowerarm_r", rx_deg=-14.0, ry_deg=-8.0, rz_deg=10.0)
-    rot_bone_world("hand_l",     rx_deg=-4.0,  rz_deg=-6.0)
-    rot_bone_world("hand_r",     rx_deg=-4.0,  rz_deg=6.0)
+    rot_bone_world("upperarm_l", rx_deg=-4.0,  ry_deg=30.0, rz_deg=-4.0)
+    rot_bone_world("upperarm_r", rx_deg=-4.0,  ry_deg=-30.0, rz_deg=4.0)
+
+    def aim_bone(name, direction, palm_normal=None):
+        """Point a pose bone along `direction`; optionally roll it so its local +Z
+        (the palm side of the hand) faces `palm_normal`."""
+        pb = rig.pose.bones[name]
+        bpy.context.view_layer.update()
+        head = pb.head.copy()
+        y_ax = Vector(direction).normalized()
+        cur = pb.matrix.to_3x3()
+        if palm_normal is None:
+            swing = (cur @ Vector((0.0, 1.0, 0.0))).normalized().rotation_difference(y_ax)
+            rot = swing.to_matrix() @ cur
+        else:
+            z_ax = Vector(palm_normal)
+            z_ax = (z_ax - y_ax * z_ax.dot(y_ax)).normalized()
+            x_ax = y_ax.cross(z_ax)
+            if x_ax.cross(y_ax).dot(z_ax) < 0.0:
+                x_ax = -x_ax
+            rot = Matrix((x_ax, y_ax, z_ax)).transposed()
+        m = rot.to_4x4()
+        m.translation = head
+        pb.matrix = m
+        bpy.context.view_layer.update()
+
+    for side, side_sign in (("l", 1.0), ("r", -1.0)):
+        bpy.context.view_layer.update()
+        upper = rig.pose.bones[f"upperarm_{side}"]
+        arm_dir = (upper.tail - upper.head).normalized()
+        aim_bone(f"lowerarm_{side}", arm_dir)
+        # Swing the hand with the forearm so its roll stays natural; forcing the palm
+        # inward twisted the fingers into blades.
+        aim_bone(f"hand_{side}", arm_dir)
     # Composed, solid, relaxed guardian hands: curl around each hand's true anatomical
     # palm-across axis and gently adduct fingers together (no twisted/splayed claws)
     def rot_bone_axis(name, axis_rest, deg):
@@ -195,17 +232,19 @@ def create_mpfb_guardian():
             along = (mid_b.tail_local - mid_b.head_local).normalized()
             back_n = along.cross(across).normalized()
             # Gentle, dignified curl + close finger adduction (fingers held neatly together)
-            splay_map = {"index": 6.0, "middle": 1.5, "ring": -3.5, "pinky": -8.0}
+            # Close the fingers together for attention; the 003d splay fanned them open
+            splay_map = {"index": -5.0, "middle": -1.0, "ring": 3.0, "pinky": 7.0}
             curl_scale = {"index": 0.90, "middle": 1.00, "ring": 1.08, "pinky": 1.15}
             for fn in ("index", "middle", "ring", "pinky"):
                 sc = curl_scale[fn]
                 sp = splay_map[fn] if side == "l" else -splay_map[fn]
                 rot_bone_axis(f"{fn}_01_{side}", back_n, sp)
-                rot_bone_axis(f"{fn}_01_{side}", across, 16.0 * sc)
-                rot_bone_axis(f"{fn}_02_{side}", across, 24.0 * sc)
-                rot_bone_axis(f"{fn}_03_{side}", across, 16.0 * sc)
-            # Thumb resting calmly alongside index finger
-            rot_bone_axis(f"thumb_01_{side}", back_n, -12.0 if side == "l" else 12.0)
+                # Fingers stay nearly straight, together, pointing down the thigh
+                # (the 003d curl swept them inward across the front once the arm hung down)
+            # Thumb resting forward of the fingers, pointing down along the thigh
+            # (rest-pose forward is -Y; the mesh is rotated 180 deg later)
+            side_sign = 1.0 if side == "l" else -1.0
+            rot_bone_axis(f"thumb_01_{side}", back_n, 6.0 if side == "l" else -6.0)
             rot_bone_axis(f"thumb_01_{side}", across, 14.0)
             rot_bone_axis(f"thumb_02_{side}", across, 14.0)
             rot_bone_axis(f"thumb_03_{side}", across, 10.0)
@@ -218,7 +257,7 @@ def create_mpfb_guardian():
 
     # Capture landmark Z heights from rig bones before deleting rig (transformed after scaling!)
     bone_landmarks = {}
-    for bname in ("pelvis", "spine_02", "spine_03", "neck_01", "head", "upperarm_l", "lowerarm_l", "hand_l", "hand_r", "foot_l"):
+    for bname in ("pelvis", "spine_02", "spine_03", "neck_01", "head", "upperarm_l", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r", "foot_l"):
         pb = rig.pose.bones.get(bname)
         if pb:
             bone_landmarks[bname] = (rig.matrix_world @ pb.head).copy()
@@ -303,6 +342,37 @@ def create_mpfb_guardian():
         sh_xs = [v.co.x for v in posed_obj.data.vertices if abs(v.co.z - sh_z) <= 0.045]
         bare_sh_cm = (max(sh_xs) - min(sh_xs)) * CUBIT_CM
 
+    # Localized arm muscle (003e): radial thickening about each arm's own axis,
+    # limited to upper-arm and forearm vertex groups so the torso stays as in 003d.
+    vg_idx = {g.name: g.index for g in posed_obj.vertex_groups}
+    def group_weight(v, names):
+        idx = {vg_idx[n] for n in names if n in vg_idx}
+        return sum(g.weight for g in v.groups if g.group in idx)
+    for side in ("l", "r"):
+        sh = bone_landmarks.get(f"upperarm_{side}")
+        el = bone_landmarks.get(f"lowerarm_{side}")
+        wr = bone_landmarks.get(f"hand_{side}")
+        if sh is None or el is None or wr is None:
+            continue
+        for v in posed_obj.data.vertices:
+            wu = group_weight(v, [f"upperarm_{side}"])
+            wl = group_weight(v, [f"lowerarm_{side}"])
+            if wu < 0.20 and wl < 0.20:
+                continue
+            if wu >= wl:
+                a, b, amt, w = sh, el, 0.14, wu
+            else:
+                a, b, amt, w = el, wr, 0.16, wl
+            seg = b - a
+            if seg.length < 1e-6:
+                continue
+            axis = seg.normalized()
+            rel = v.co - a
+            t = max(0.0, min(1.0, rel.dot(axis) / seg.length))
+            belly = 0.55 + 0.45 * math.sin(t * math.pi)
+            radial = rel - axis * rel.dot(axis)
+            v.co += radial * (amt * min(1.0, w) * belly)
+
     # Gently thicken hand & finger vertices so cast/hammered gold hands read solid, not spindly
     bm_h = bmesh.new()
     bm_h.from_mesh(posed_obj.data)
@@ -314,12 +384,46 @@ def create_mpfb_guardian():
         for v in bm_h.verts:
             d = (v.co - hp).length
             # Fingers extend ~0.09-0.13 cubits forward/down from wrist joint
-            if d < 0.145 and v.co.y > hp.y - 0.025:
-                w = max(0.0, min(1.0, (v.co.y - (hp.y - 0.015)) / 0.045))
+            if d < 0.145 and v.co.z < hp.z + 0.02:
+                w = max(0.0, min(1.0, (hp.z + 0.02 - v.co.z) / 0.03))
                 w *= max(0.0, min(1.0, (0.145 - d) / 0.035))
-                v.co += v.normal * (0.0022 * w)
+                v.co += v.normal * (0.0032 * w)
     bm_h.to_mesh(posed_obj.data)
     bm_h.free()
+
+    # Close the hanging fingers into a relaxed, solid hand at the side (003e).
+    # Bone splay did not bring the fingertips together, so each finger is eased
+    # toward the middle finger and shifted laterally, fading in from the knuckle.
+    def vg_weight(v, names):
+        idx = {vg_idx[n] for n in names if n in vg_idx}
+        return sum(g.weight for g in v.groups if g.group in idx)
+    def vg_centroid(names, thr=0.45):
+        pts = [v.co.copy() for v in posed_obj.data.vertices if vg_weight(v, names) > thr]
+        return sum(pts, Vector()) / len(pts)
+    for side in ("l", "r"):
+        mid_base = vg_centroid([f"middle_01_{side}"])
+        mid_tip = vg_centroid([f"middle_03_{side}"])
+        mid_dir = (mid_tip - mid_base).normalized()
+        for fn, frac in (("index", 0.62), ("ring", 0.45), ("pinky", 0.70), ("thumb", 0.35)):
+            names = [f"{fn}_0{i}_{side}" for i in (1, 2, 3)]
+            base = vg_centroid([f"{fn}_01_{side}"])
+            tip = vg_centroid([f"{fn}_03_{side}"])
+            cur = (tip - base).normalized()
+            desired = (cur * 0.15 + mid_dir * 0.85).normalized()
+            rot = cur.rotation_difference(desired)
+            rel_tip = tip - mid_base
+            lateral = rel_tip - mid_dir * rel_tip.dot(mid_dir)
+            shift = -lateral * frac
+            for v in posed_obj.data.vertices:
+                ww = vg_weight(v, names)
+                if ww < 0.12:
+                    continue
+                rel = v.co - base
+                along = max(0.0, rel.dot(cur))
+                fade = min(1.0, along / 0.025)
+                ww = min(1.0, ww)
+                moved = base + rot @ rel + shift * fade
+                v.co = v.co.lerp(moved, ww)
 
     print(f"[body] height={(max(zs)-mz)*CUBIT_CM:.1f} cm, bare shoulder width={bare_sh_cm:.1f} cm, sh_z={sh_z:.3f}, neck_z={bone_landmarks['neck_01'].z:.3f}")
     set_smooth(posed_obj)
@@ -463,6 +567,23 @@ def build_garment_and_fillet(body_obj, lm):
       3. Sculpted wrapped waist sash/belt + modest collar trim.
       4. Seamless concave same-gold fillet blending hem & feet into the mercy seat (Exod 25:19).
     """
+
+    def near_hanging_arm(c, radius=0.062):
+        for side in ("l", "r"):
+            elbow = lm.get(f"lowerarm_{side}")
+            wrist = lm.get(f"hand_{side}")
+            if elbow is None or wrist is None:
+                continue
+            axis = wrist - elbow
+            if axis.length < 1e-6:
+                continue
+            tip = wrist + axis.normalized() * 0.16
+            seg = tip - elbow
+            t = max(0.0, min(1.0, (c - elbow).dot(seg) / seg.length_squared))
+            if (c - (elbow + seg * t)).length < radius:
+                return True
+        return False
+
     waist_z = lm["spine_02"].z - 0.015      # ~0.78 cubits
     neck_z = lm["neck_01"].z                # ~1.07 cubits
     elbow_z = lm["lowerarm_l"].z            # ~0.83 cubits
@@ -589,12 +710,34 @@ def build_garment_and_fillet(body_obj, lm):
             w = min(1.0, (v.co.z - (waist_z - 0.035)) / 0.045)
             pin_vg.add([v.index], w, "REPLACE")
 
-    # Run Blender Cloth physics simulation over the posed legs
-    bpy.context.view_layer.objects.active = body_obj
-    col_mod = body_obj.modifiers.new("BodyCollision", "COLLISION")
-    body_obj.collision.thickness_outer = 0.008
-    body_obj.collision.thickness_inner = 0.015
-    body_obj.collision.damping = 0.55
+    # Run Blender Cloth physics simulation over the posed legs.
+    # 003e: the arms hang straight down beside the skirt, so collide against a
+    # copy of the body with the forearms and hands removed. Otherwise the cloth
+    # catches on the arms and tears into spikes behind the hips.
+    collider = body_obj.copy()
+    collider.data = body_obj.data.copy()
+    collider.name = "Cherub_SkirtCollider"
+    bpy.context.collection.objects.link(collider)
+    bm_c = bmesh.new()
+    bm_c.from_mesh(collider.data)
+    dl = bm_c.verts.layers.deform.verify()
+    arm_groups = {
+        g.index for g in collider.vertex_groups
+        if g.name.startswith(("lowerarm_", "hand_", "index_", "middle_", "ring_", "pinky_", "thumb_"))
+    }
+    def arm_weight(v):
+        weights = v[dl]
+        return sum(weights.get(i, 0.0) for i in arm_groups)
+    arm_faces = [f for f in bm_c.faces if all(arm_weight(v) > 0.35 for v in f.verts)]
+    bmesh.ops.delete(bm_c, geom=arm_faces, context="FACES")
+    bm_c.to_mesh(collider.data)
+    bm_c.free()
+    print(f"[skirt] collider dropped {len(arm_faces)} arm faces")
+    bpy.context.view_layer.objects.active = collider
+    col_mod = collider.modifiers.new("BodyCollision", "COLLISION")
+    collider.collision.thickness_outer = 0.008
+    collider.collision.thickness_inner = 0.015
+    collider.collision.damping = 0.55
 
     bpy.context.view_layer.objects.active = skirt_obj
     cloth_mod = skirt_obj.modifiers.new("SkirtCloth", "CLOTH")
@@ -625,7 +768,7 @@ def build_garment_and_fillet(body_obj, lm):
     bpy.context.collection.objects.link(baked_skirt)
 
     bpy.data.objects.remove(skirt_obj, do_unlink=True)
-    body_obj.modifiers.remove(col_mod)
+    bpy.data.objects.remove(collider, do_unlink=True)
     scene.frame_set(1)
 
     sm_s = baked_skirt.modifiers.new("Smooth", "SMOOTH")
@@ -659,6 +802,8 @@ def build_garment_and_fillet(body_obj, lm):
         for iu in range(n_bu):
             th = (iu / n_bu) * math.tau
             px = math.cos(th) * (b_rx + bulge)
+            # Narrow the sides of the sash slightly so the hanging forearms clear it.
+            px -= math.copysign(0.018 * (abs(px) / (b_rx + 0.0155)) ** 4, px)
             py = b_cy + math.sin(th) * (b_ry + bulge)
             ring.append(bm_belt.verts.new((px, py, z)))
         b_rings.append(ring)
@@ -716,8 +861,13 @@ def build_garment_and_fillet(body_obj, lm):
     set_smooth(fil_obj)
 
     # Prune interior hidden body faces (legs & covered torso) while keeping head, neck, forearms, hands, and toes!
+    hand_groups = {
+        g.index for g in body_obj.vertex_groups
+        if g.name.startswith(("hand_", "index_", "middle_", "ring_", "pinky_", "thumb_", "lowerarm_"))
+    }
     bm_b = bmesh.new()
     bm_b.from_mesh(body_obj.data)
+    dl_b = bm_b.verts.layers.deform.verify()
     bm_b.faces.ensure_lookup_table()
     del_b = []
     for f in bm_b.faces:
@@ -725,6 +875,14 @@ def build_garment_and_fillet(body_obj, lm):
         if 0.055 < c.z < neck_z - 0.025:
             # Keep forearms & hands cleanly emerging from the short sleeves!
             if abs(c.x) > 0.135 and c.z < elbow_z + 0.055:
+                continue
+            # 003e: arms hang straight down at the sides, so keep anything close to
+            # the elbow-to-fingertip line even where it sits inside |x| = 0.135.
+            if near_hanging_arm(c):
+                continue
+            # Keep the whole hand and fingers, which angle in toward the thigh
+            # and can fall outside the elbow-to-fingertip capsule.
+            if any(w > 0.25 for v in f.verts for gi, w in v[dl_b].items() if gi in hand_groups):
                 continue
             if c.y > lm["spine_03"].y + 0.115 and c.z < elbow_z + 0.065:
                 continue
@@ -1116,7 +1274,10 @@ def decimate_to_tris(obj, target_tris, protect_z_min=None):
         for v in obj.data.vertices:
             # Protect head (z >= protect_z_min) and hands (front waist area)
             is_head = v.co.z >= protect_z_min
-            is_hand = (0.58 <= v.co.z <= 0.80 and v.co.y >= 0.20)
+            # Hands: 003d open palms in front of the waist, or 003e hands hanging at the outer thighs
+            is_hand = (0.58 <= v.co.z <= 0.80 and v.co.y >= 0.20) or (
+                0.42 <= v.co.z <= 0.86 and abs(v.co.x) >= 0.10
+            )
             if is_head:
                 vg.add([v.index], 0.12, "REPLACE")
             elif is_hand:
@@ -1172,7 +1333,7 @@ def measure_cherub(body_obj, wings_obj, lm):
 
     print("========================================")
     print(f"Figure height:       {body_h_cm:.2f} cm  (target ~60 cm)")
-    print(f"Draped shoulder W:   {sh_w_cm:.2f} cm  (target 19-21 cm)")
+    print(f"Draped shoulder W:   {sh_w_cm:.2f} cm  (target 19-22 cm)")
     print(f"Wing span:           {w_span_cm:.2f} cm  (target 50-58 cm)")
     print(f"Wing peak height:    {w_max_z_cm:.2f} cm")
     print(f"Forward tip local Y: {w_max_y:.4f} cubits")
