@@ -4,7 +4,9 @@ import { createItemRegistry } from "../engine/itemRegistry.ts";
 import { detectQualityProfile } from "../engine/quality.ts";
 import { createRevealSystem } from "../engine/revealSystem.ts";
 import { sampleFallbackSinaiHeight } from "../engine/sinaiDem.ts";
+import { LAMPSTAND_COUNTS, LAMPSTAND_ITEM_IDS } from "../projects/tabernacle/lampstandBuilder.ts";
 import { tabernacleProject } from "../projects/tabernacle/project.ts";
+import { TABLE_ITEM_IDS } from "../projects/tabernacle/tableBuilder.ts";
 
 describe("Tabernacle project model & engine core", () => {
   it("keeps the central er-Raha Tabernacle plain flat and rises dramatically at Ras es-Safsafeh", () => {
@@ -81,6 +83,25 @@ describe("Tabernacle project model & engine core", () => {
 
   it("defaults mouse/touch look-drag to Grab World (inverted from 001)", () => {
     expect(DEFAULT_INVERT_LOOK_DRAG).toBe(true);
+  });
+
+  it("maps every Exodus 25 Table and Lampstand item to a 3D model with interior camera shots", () => {
+    expect(TABLE_ITEM_IDS.size).toBe(16);
+    expect(LAMPSTAND_ITEM_IDS.size).toBe(14);
+    for (const id of [...TABLE_ITEM_IDS, ...LAMPSTAND_ITEM_IDS]) {
+      const item = tabernacleProject.items.find((i) => i.id === id);
+      expect(item, `missing item ${id}`).toBeDefined();
+      expect(item?.hasModel, `expected hasModel=true for ${id}`).toBe(true);
+      expect(item?.isInterior, `expected isInterior=true for ${id}`).toBe(true);
+      expect(item?.cameraPose, `missing cameraPose for ${id}`).toBeDefined();
+    }
+    // Verify Exodus 25:31-37 exact lampstand botanical counts
+    expect(LAMPSTAND_COUNTS.branches).toBe(6);
+    expect(LAMPSTAND_COUNTS.branchCupsEast + LAMPSTAND_COUNTS.branchCupsWest).toBe(18);
+    expect(LAMPSTAND_COUNTS.totalCups).toBe(22);
+    expect(LAMPSTAND_COUNTS.totalFlowers).toBe(22);
+    expect(LAMPSTAND_COUNTS.totalCalyxes).toBe(25);
+    expect(LAMPSTAND_COUNTS.lamps).toBe(7);
   });
 
   it("drives bell-shaped fire reveal intensity and auto-expires", () => {

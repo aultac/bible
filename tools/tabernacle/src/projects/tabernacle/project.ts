@@ -2,6 +2,25 @@ import type { ItemDefinition, ProjectDefinition } from "../../engine/types.ts";
 import { ARK_ITEM_IDS } from "./arkBuilder.ts";
 import { resolveItemCameraShot } from "./cameraShots.ts";
 import { GENERATED_TABERNACLE_ITEMS } from "./generatedItems.ts";
+import { LAMPSTAND_ITEM_IDS } from "./lampstandBuilder.ts";
+import { TABLE_ITEM_IDS } from "./tableBuilder.ts";
+
+const CUSTOM_VISUAL_NOTES: Readonly<Record<string, string>> = {
+  "E25-027":
+    "Gold, hammered work, one at each end, one piece with the mercy seat; wings spread above; faces toward each other and toward the mercy seat [T 25:18–20]. The upright human-like form draws on 2 Chr 3:13 and Ezek 1:5 [I]. Size, face, robe, and feather details are reconstructed for display.",
+  "E25-037":
+    "Rim/frame (Heb. misgeret) a handbreadth wide (~3 in / 7.6 cm, ESV fn.) around the table [T 25:25]. Rendered as a continuous horizontal apron frame beneath the tabletop joining the four legs so the rings sit 'close to the frame' at the four legs (25:27) [R].",
+  "E25-049":
+    "Bread of the Presence set regularly on the table [T 25:30]. Twelve loaves of fine flour arranged in two piles of six with pure frankincense on each pile come from Lev 24:5–7 [T]; 'one per tribe' is inferred from Lev 24:8 and Exod 28:21 [I]; round hearth-baked loaf shape is reconstructed [R].",
+  "E25-050":
+    "Lampstand of pure gold, hammered work [T 25:31]. No dimensions are given in Scripture; rendered at ~3 cubits (~1.37 m common / ~1.57 m royal) height [R], consistent with the one-talent (~34 kg) weight in 25:39 [T].",
+  "E25-051":
+    "Base (Heb. yarek) stated [T 25:31], shape unstated. Rendered as a flared conical-bell hammered pedestal with three subtle foot-lobes rather than the much-later Roman Arch of Titus stepped base [R].",
+  "E25-054":
+    "Six branches, three out of each side [T 25:32]. Gracefully curved branches rising to a level lamp line are a traditional reconstruction [R] (curvature is not specified in the text).",
+  "E25-063":
+    "Made with all its utensils out of a talent of pure gold (≈75 lb / 34 kg, ESV fn.) [T 25:39]. Overall height (~3 cubits / ~1.37 m common) is reconstructed [R] since Scripture gives no dimensions."
+};
 
 export function buildTabernacleItems(
   groundYAt: (x: number, z: number) => number = () => 0
@@ -18,10 +37,7 @@ export function buildTabernacleItems(
       label: raw.label,
       parentId: raw.parentId,
       claim: raw.claim,
-      visualNote:
-        raw.id === "E25-027"
-          ? "Gold, hammered work, one at each end, one piece with the mercy seat; wings spread above; faces toward each other and toward the mercy seat [T 25:18–20]. The upright human-like form draws on 2 Chr 3:13 and Ezek 1:5 [I]. Size, face, robe, and feather details are reconstructed for display."
-          : raw.visualNote,
+      visualNote: CUSTOM_VISUAL_NOTES[raw.id] ?? raw.visualNote,
       flagged: raw.flagged,
       verseText: raw.verseText,
       group: `Exodus ${raw.chapter} · ${raw.sectionHeading}`,
@@ -34,7 +50,7 @@ export function buildTabernacleItems(
         }
       ],
       textExcerpt: raw.verseText,
-      hasModel: ARK_ITEM_IDS.has(raw.id),
+      hasModel: ARK_ITEM_IDS.has(raw.id) || TABLE_ITEM_IDS.has(raw.id) || LAMPSTAND_ITEM_IDS.has(raw.id),
       isInterior: shot.isInterior,
       cameraPose: shot.cameraPose,
       revealStyle: "sacred-fire",
@@ -57,7 +73,6 @@ export const tabernacleProject: ProjectDefinition = {
       title: "Traditional setting: er-Raha & Ras es-Safsafeh (Jebel Musa)",
       subtitle: "Exodus 19–25 · Copernicus GLO-30 Topography",
       environment: "sinai-desert",
-      // Monumental portrait FOV (34 deg) + lower eye height (8.5 m) so Ras es-Safsafeh (~430 m) towers naturally
       defaultPose: {
         position: [-145, 8.5, -155],
         target: [1125, 255, 1297],
@@ -102,6 +117,36 @@ export const tabernacleProject: ProjectDefinition = {
             position: [-10.85, 1.52, 1.65],
             target: [-13.7, 0.85, 0],
             fov: 38
+          }
+        },
+        {
+          id: "table-closeup",
+          label: "Table for Bread",
+          description: "Close-up of the Table for the Bread of the Presence on the north side of the Holy Place",
+          cameraPose: {
+            position: [-5.42, 1.44, -0.08],
+            target: [-6.62, 0.68, -2.0],
+            fov: 36
+          }
+        },
+        {
+          id: "lampstand-closeup",
+          label: "Golden Lampstand",
+          description: "Close-up of the Golden Lampstand on the south side of the Holy Place",
+          cameraPose: {
+            position: [-5.64, 1.06, -0.68],
+            target: [-7.04, 0.78, 2.0],
+            fov: 38
+          }
+        },
+        {
+          id: "holy-place-overview",
+          label: "Sanctuary Furniture",
+          description: "Overview of the Ark (west), Table (north), and Golden Lampstand (south) in position",
+          cameraPose: {
+            position: [1.2, 3.15, 0.9],
+            target: [-9.6, 0.78, -0.55],
+            fov: 44
           }
         },
         {

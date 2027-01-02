@@ -12,6 +12,8 @@ import { createSinaiAtmosphere } from "./skyAtmosphere.ts";
 import { createSummitCloud } from "./summitCloud.ts";
 import type { CameraPose, ProjectDefinition, QualityProfile } from "./types.ts";
 import { createArkOfTheCovenant } from "../projects/tabernacle/arkBuilder.ts";
+import { createGoldenLampstand } from "../projects/tabernacle/lampstandBuilder.ts";
+import { createTableOfBread } from "../projects/tabernacle/tableBuilder.ts";
 import type { CubitStandard } from "../projects/tabernacle/cubitConfig.ts";
 import { buildTabernacleItems } from "../projects/tabernacle/project.ts";
 
@@ -100,7 +102,9 @@ export async function createEngine(
   scene.add(taggedMeshesGroup);
 
   const ark = createArkOfTheCovenant(sinai.sampleHeight, cubitStandard, quality);
-  taggedMeshesGroup.add(ark.group);
+  const table = createTableOfBread(sinai.sampleHeight, cubitStandard, quality);
+  const lampstand = createGoldenLampstand(sinai.sampleHeight, cubitStandard, quality);
+  taggedMeshesGroup.add(ark.group, table.group, lampstand.group);
 
   const postProcessing = createPostProcessing(renderer, scene, camera, width, height, quality);
   const cameraController = createCameraController(
@@ -118,14 +122,17 @@ export async function createEngine(
   let lastNewlyHiddenId: string | null = null;
 
   const unsubscribeRegistry = itemRegistry.subscribe((state) => {
-    ark.syncState({
+    const syncPayload = {
       revealedIds: state.revealedIds,
       activeItemId: state.activeItemId,
       hoveredItemId: state.hoveredItemId,
       highlightAll: state.highlightAll,
       newlyRevealedId: lastNewlyRevealedId,
       newlyHiddenId: lastNewlyHiddenId
-    });
+    };
+    ark.syncState(syncPayload);
+    table.syncState(syncPayload);
+    lampstand.syncState(syncPayload);
     lastNewlyRevealedId = null;
     lastNewlyHiddenId = null;
   });
@@ -188,7 +195,7 @@ export async function createEngine(
   renderer.domElement.addEventListener("pointerup", onPointerUp);
 
   function spawnItemEmbers(itemId: string): void {
-    const box = ark.getItemBoundingBox(itemId);
+    const box = ark.getItemBoundingBox(itemId) ?? table.getItemBoundingBox(itemId) ?? lampstand.getItemBoundingBox(itemId);
     if (box) {
       emberBursts.spawnBurst(box, 1.0);
     }
@@ -315,6 +322,8 @@ export async function createEngine(
     summitCloud.update(elapsedSec);
     revealSystem.update(elapsedSec);
     ark.update(dtSec, elapsedSec);
+    table.update(dtSec, elapsedSec);
+    lampstand.update(dtSec, elapsedSec);
     emberBursts.update(dtSec);
     postProcessing.render();
   }
@@ -343,6 +352,8 @@ export async function createEngine(
     setCubitStandard: (standard: CubitStandard) => {
       cubitStandard = standard;
       ark.setCubitStandard(standard);
+      table.setCubitStandard(standard);
+      lampstand.setCubitStandard(standard);
     },
     getCubitStandard: () => cubitStandard,
     dispose: () => {
@@ -355,6 +366,8 @@ export async function createEngine(
       cameraController.dispose();
       postProcessing.dispose();
       ark.dispose();
+      table.dispose();
+      lampstand.dispose();
       emberBursts.dispose();
       summitCloud.dispose();
       sinai.dispose();
