@@ -539,6 +539,7 @@ export function createGoldenLampstand(
   {
     const g = new THREE.Group();
     g.name = "E25-053-floral-work-intro";
+    cubitPivot.add(g);
     registerPart("E25-053", g, [], false);
   }
 

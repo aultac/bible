@@ -55,7 +55,7 @@ function tagHierarchy(root: THREE.Object3D, itemId: string): void {
  *   wrapping all four sides directly beneath the tabletop, with gold molding around the rim,
  *   and four cast gold rings on the four corner legs close to the frame (25:25–27).
  * - Vessels of pure gold (25:29): plates, dishes for incense, flagons, bowls for pouring.
- * - Bread of the Presence (25:30; Lev 24:5–7): 12 round loaves in 2 piles of 6 with frankincense.
+ * - Bread of the Presence (25:30; Lev 24:5–7): 12 plain oval loaves in 2 piles of 6 with frankincense.
  */
 export function createTableOfBread(
   sampleGroundY: (x: number, z: number) => number,
@@ -161,10 +161,12 @@ export function createTableOfBread(
     });
   };
 
-  // Canonical dimensions in cubits (Exod 25:23, 25:25)
+  // Finished outer dimensions in cubits (Exod 25:23, 25:25).
+  // As with the Ark, the gold overlay thickness is taken from inside this envelope.
   const L = 2.0; // East–West length
   const W = 1.0; // North–South width
   const H = 1.5; // Height to top of tabletop
+  const skin = 0.008;
   const topThick = 0.085;
   const topCenterY = H - topThick / 2;
   const legW = 0.115;
@@ -206,24 +208,28 @@ export function createTableOfBread(
     g.name = "E25-034-table-acacia";
     const { mat, sf } = makeAcaciaMat(-0.75, 0.75);
 
-    const topMesh = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(L, topThick, W)), mat);
+    const topMesh = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(L - skin * 2, topThick - skin * 2, W - skin * 2)),
+      mat
+    );
     topMesh.position.set(0, topCenterY, 0);
     topMesh.castShadow = true;
     topMesh.receiveShadow = true;
     g.add(topMesh);
 
     // Subtle wooden structural stretchers under tabletop + 4 sturdy square-tapered legs
-    const legGeo = trackGeo(new THREE.BoxGeometry(legW, legH, legW));
+    const woodLegH = legH + skin;
+    const legGeo = trackGeo(new THREE.BoxGeometry(legW - skin * 2, woodLegH, legW - skin * 2));
     for (const [sx, sz] of cornerSigns) {
       const leg = new THREE.Mesh(legGeo, mat);
-      leg.position.set(sx * legInsetX, legH / 2, sz * legInsetZ);
+      leg.position.set(sx * legInsetX, woodLegH / 2, sz * legInsetZ);
       leg.castShadow = true;
       leg.receiveShadow = true;
       g.add(leg);
     }
 
     // Subtle lower foot-pads flush at y=0 for architectural grounding
-    const footGeo = trackGeo(new THREE.BoxGeometry(legW * 1.12, 0.045, legW * 1.12));
+    const footGeo = trackGeo(new THREE.BoxGeometry(legW * 1.12 - skin * 2, 0.045, legW * 1.12 - skin * 2));
     for (const [sx, sz] of cornerSigns) {
       const foot = new THREE.Mesh(footGeo, mat);
       foot.position.set(sx * legInsetX, 0.0225, sz * legInsetZ);
@@ -244,30 +250,22 @@ export function createTableOfBread(
     g.name = "E25-035-table-gold-overlay";
     const { mat, sf } = makeSheetGoldMat(-0.75, 0.75, 0.21);
 
-    const eps = 0.008;
-    const topGold = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(L + eps * 2, topThick + eps * 1.6, W + eps * 2)),
-      mat
-    );
+    const topGold = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(L, topThick, W)), mat);
     topGold.position.set(0, topCenterY, 0);
     topGold.castShadow = true;
     topGold.receiveShadow = true;
     g.add(topGold);
 
-    const legGoldGeo = trackGeo(new THREE.BoxGeometry(legW + eps * 1.8, legH + 0.004, legW + eps * 1.8));
-    const footGoldGeo = trackGeo(new THREE.BoxGeometry(legW * 1.12 + eps * 1.8, 0.048, legW * 1.12 + eps * 1.8));
+    const legGoldGeo = trackGeo(new THREE.BoxGeometry(legW, legH, legW));
+    const footGoldGeo = trackGeo(new THREE.BoxGeometry(legW * 1.12, 0.048, legW * 1.12));
     for (const [sx, sz] of cornerSigns) {
-      const leg = new THREE.Mesh(legGoldGeo, mat);
-      leg.position.set(sx * legInsetX, legH / 2, sz * legInsetZ);
-      leg.castShadow = true;
-      leg.receiveShadow = true;
-      g.add(leg);
-
-      const foot = new THREE.Mesh(footGoldGeo, mat);
-      foot.position.set(sx * legInsetX, 0.024, sz * legInsetZ);
-      foot.castShadow = true;
-      foot.receiveShadow = true;
-      g.add(foot);
+      for (const [geo, height] of [[legGoldGeo, legH], [footGoldGeo, 0.048]] as const) {
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(sx * legInsetX, height / 2, sz * legInsetZ);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        g.add(mesh);
+      }
     }
 
     cubitPivot.add(g);
@@ -282,34 +280,29 @@ export function createTableOfBread(
     g.name = "E25-036-table-molding";
     const { mat, sf } = makeCastGoldMat(-0.1, 0.1, 0.20);
 
-    const mH = 0.046;
-    const mT = 0.032;
-    const mY = H + mH * 0.48;
-    const outerL = L + 0.024;
-    const outerW = W + 0.024;
-
-    const addBand = (w: number, h: number, d: number, x: number, y: number, z: number): void => {
-      const mesh = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(w, h, d)), mat);
-      mesh.position.set(x, y, z);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      g.add(mesh);
-    };
-
-    // Main raised perimeter crown molding + delicate stepped lip bead
-    addBand(outerL + mT, mH, mT, 0, mY, outerW / 2);
-    addBand(outerL + mT, mH, mT, 0, mY, -outerW / 2);
-    addBand(mT, mH, outerW - mT, outerL / 2, mY, 0);
-    addBand(mT, mH, outerW - mT, -outerL / 2, mY, 0);
-
-    // Subtle upper rolled bead
-    const beadH = 0.016;
-    const beadT = 0.044;
-    const beadY = mY + mH * 0.45;
-    addBand(outerL + beadT, beadH, beadT, 0, beadY, outerW / 2);
-    addBand(outerL + beadT, beadH, beadT, 0, beadY, -outerW / 2);
-    addBand(beadT, beadH, outerW - beadT, outerL / 2, beadY, 0);
-    addBand(beadT, beadH, outerW - beadT, -outerL / 2, beadY, 0);
+    // Raised perimeter molding, flush with the finished outer edge of the tabletop
+    const layers = [
+      { width: 0.026, height: 0.032, bottom: H, inset: 0.002 },
+      { width: 0.030, height: 0.012, bottom: H + 0.030, inset: 0 }
+    ] as const;
+    for (const layer of layers) {
+      const { width, height, bottom, inset } = layer;
+      const edgeX = L / 2 - inset;
+      const edgeZ = W / 2 - inset;
+      const bars: readonly [number, number, number, number][] = [
+        [edgeX * 2, width, 0, edgeZ - width / 2],
+        [edgeX * 2, width, 0, -edgeZ + width / 2],
+        [width, edgeZ * 2 - width * 2, edgeX - width / 2, 0],
+        [width, edgeZ * 2 - width * 2, -edgeX + width / 2, 0]
+      ];
+      for (const [w, d, x, z] of bars) {
+        const mesh = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(w, height, d)), mat);
+        mesh.position.set(x, bottom + height / 2, z);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        g.add(mesh);
+      }
+    }
 
     cubitPivot.add(g);
     registerPart("E25-036", g, [sf]);
@@ -532,7 +525,7 @@ export function createTableOfBread(
   }
 
   // Tabletop resting Y (flush atop the gold overlay)
-  const surfaceY = H + 0.007;
+  const surfaceY = H;
 
   // Utensil uniforms collected so E25-048 can highlight all pure-gold utensils together
   const utensilUniforms: SacredFireUniforms[] = [];
@@ -540,31 +533,43 @@ export function createTableOfBread(
   // ---------------------------------------------------------------------------
   // E25-044: Plates (two broad shallow pure-gold platters under the two bread piles)
   // ---------------------------------------------------------------------------
-  const pileXPositions = [-0.46, 0.18] as const;
-  const pileZ = -0.04;
-  const plateTopY = surfaceY + 0.022;
+  // [R] Plain oval loaves, shaped to fit the 2 × 1-cubit table with room for the vessels.
+  // Sizes below are defined on the common 18-inch cubit and scale with the chosen cubit.
+  const commonCm = (cm: number): number => cm / (CUBIT_SPECS["common-18in"].meters * 100);
+  const loafRX = commonCm(30) / 2;
+  const loafRZ = commonCm(28) / 2;
+  const loafH = commonCm(6.2);
+  const plateRX = commonCm(31.6) / 2;
+  const plateRZ = commonCm(29.6) / 2;
+  const pileXPositions = [-0.365, 0.365] as const;
+  const pileZ = -0.144;
+  const plateLift = 0.016;
+  const plateTopY = surfaceY + plateLift;
   {
     const g = new THREE.Group();
     g.name = "E25-044-table-plates";
     const { mat, sf } = makeCastGoldMat(0, 0.1, 0.19);
     utensilUniforms.push(sf);
 
+    // Broad flat center supporting the loaf, with a narrow raised lip
     const plateProfile = [
-      new THREE.Vector2(0.0, 0.010),
-      new THREE.Vector2(0.18, 0.010),
-      new THREE.Vector2(0.195, 0.000), // subtle foot ring
-      new THREE.Vector2(0.215, 0.000),
-      new THREE.Vector2(0.235, 0.014),
-      new THREE.Vector2(0.275, 0.032),
-      new THREE.Vector2(0.285, 0.038),
-      new THREE.Vector2(0.272, 0.042),
-      new THREE.Vector2(0.220, 0.022),
-      new THREE.Vector2(0.0, 0.022)
+      new THREE.Vector2(0.0, 0.008),
+      new THREE.Vector2(0.86, 0.008),
+      new THREE.Vector2(0.875, 0.000),
+      new THREE.Vector2(0.91, 0.000),
+      new THREE.Vector2(0.970, 0.012),
+      new THREE.Vector2(1.0, 0.028),
+      new THREE.Vector2(0.985, 0.032),
+      new THREE.Vector2(0.965, 0.022),
+      new THREE.Vector2(0.950, plateLift),
+      new THREE.Vector2(0.0, plateLift)
     ];
-    const plateGeo = trackGeo(new THREE.LatheGeometry(plateProfile, segs));
+    const plateGeo = trackGeo(new THREE.LatheGeometry(plateProfile, segs * 2));
+    plateGeo.scale(plateRX, 1, plateRZ);
 
     for (const px of pileXPositions) {
       const plate = new THREE.Mesh(plateGeo, mat);
+      plate.name = "table-plate";
       plate.position.set(px, surfaceY, pileZ);
       plate.castShadow = true;
       plate.receiveShadow = true;
@@ -578,9 +583,11 @@ export function createTableOfBread(
   // ---------------------------------------------------------------------------
   // E25-045: Dishes for incense (two pure-gold incense cups/dishes)
   // ---------------------------------------------------------------------------
+  // Incense dishes stand at the west and east ends; flagons and bowls form a row on the
+  // priest-facing south edge, in front of the two bread piles.
   const incensePositions: readonly [number, number][] = [
-    [-0.78, 0.28],
-    [0.54, 0.26]
+    [-0.842, pileZ],
+    [0.842, pileZ]
   ];
   {
     const g = new THREE.Group();
@@ -605,6 +612,7 @@ export function createTableOfBread(
 
     for (const [dx, dz] of incensePositions) {
       const dish = new THREE.Mesh(dishGeo, mat);
+      dish.name = "table-incense-dish";
       dish.position.set(dx, surfaceY, dz);
       dish.castShadow = true;
       dish.receiveShadow = true;
@@ -654,12 +662,13 @@ export function createTableOfBread(
     const handleGeo = trackGeo(new THREE.TubeGeometry(handleCurve, 18, 0.011, 8, false));
 
     const flagonSpecs: readonly { x: number; z: number; scale: number; rotY: number }[] = [
-      { x: 0.72, z: -0.18, scale: 1.0, rotY: -0.65 },
-      { x: 0.80, z: 0.12, scale: 0.84, rotY: -1.35 }
+      { x: -0.30, z: 0.324, scale: 1.0, rotY: Math.PI },
+      { x: 0.30, z: 0.324, scale: 1.0, rotY: 0 }
     ];
 
     for (const fs of flagonSpecs) {
       const fGroup = new THREE.Group();
+      fGroup.name = "table-flagon";
       const body = new THREE.Mesh(flagonGeo, mat);
       body.castShadow = true;
       body.receiveShadow = true;
@@ -701,11 +710,12 @@ export function createTableOfBread(
     const bowlGeo = trackGeo(new THREE.LatheGeometry(bowlProfile, segs));
 
     const bowlCoords: readonly [number, number, number][] = [
-      [0.56, -0.26, 1.0],
-      [0.64, 0.28, 0.86]
+      [-0.745, 0.324, 0.94],
+      [0.745, 0.324, 0.94]
     ];
     for (const [bx, bz, sc] of bowlCoords) {
       const bowl = new THREE.Mesh(bowlGeo, mat);
+      bowl.name = "table-pouring-bowl";
       bowl.position.set(bx, surfaceY, bz);
       bowl.scale.setScalar(sc);
       bowl.castShadow = true;
@@ -728,7 +738,7 @@ export function createTableOfBread(
   }
 
   // ---------------------------------------------------------------------------
-  // E25-049: Bread of the Presence — 12 round loaves in 2 piles of 6 (Lev 24:5–7)
+  // E25-049: Bread of the Presence — 12 oval loaves in 2 piles of 6 (Lev 24:5–7)
   // with pale pure frankincense resting on top of each pile
   // ---------------------------------------------------------------------------
   {
@@ -740,12 +750,12 @@ export function createTableOfBread(
         color: 0xffffff,
         map: breadTex.map,
         bumpMap: breadTex.bumpMap,
-        bumpScale: 0.012,
+        bumpScale: 0.9,
         roughness: 0.86,
         metalness: 0.0
       })
     );
-    const sfBread = patchSacredFireMaterial(breadMat, -0.05, 0.08);
+    const sfBread = patchSacredFireMaterial(breadMat, -0.05, 0.16);
 
     const frankMat = trackMat(
       new THREE.MeshStandardMaterial({
@@ -756,22 +766,57 @@ export function createTableOfBread(
     );
     const sfFrank = patchSacredFireMaterial(frankMat, -0.05, 0.05);
 
-    // Cushion-shaped hearth-baked round loaf profile (LatheGeometry)
-    const loafH = 0.068;
-    const loafR = 0.215;
-    const loafProfile = [
-      new THREE.Vector2(0.0, 0.0),
-      new THREE.Vector2(loafR * 0.86, 0.0),
-      new THREE.Vector2(loafR * 0.98, loafH * 0.24),
-      new THREE.Vector2(loafR, loafH * 0.52),
-      new THREE.Vector2(loafR * 0.92, loafH * 0.82),
-      new THREE.Vector2(loafR * 0.65, loafH * 0.97),
-      new THREE.Vector2(0.0, loafH)
-    ];
-    const loafGeo = trackGeo(new THREE.LatheGeometry(loafProfile, segs));
-    const tearGeo = trackGeo(new THREE.DodecahedronGeometry(0.018, 1));
+    // Hand-shaped oval loaf: rounded sides, gently domed crown, and a shallow underside
+    // that rests closely on the crown of the loaf beneath it.
+    const domeDrop = 0.10;
+    const shoulder = 0.84;
+    const topAt = (u: number): number => 1 - domeDrop * Math.pow(u / shoulder, 2);
+    const loafProfile: THREE.Vector2[] = [];
+    for (let k = 0; k <= 8; k++) {
+      const u = (shoulder * k) / 8;
+      loafProfile.push(new THREE.Vector2(u, topAt(u) - (1 - domeDrop)));
+    }
+    for (let k = 1; k < 16; k++) {
+      const a = -Math.PI / 2 + (Math.PI * k) / 16;
+      const mid = (1 - domeDrop) / 2;
+      loafProfile.push(
+        new THREE.Vector2(shoulder + (1 - shoulder) * Math.pow(Math.cos(a), 0.65), mid + mid * Math.sin(a))
+      );
+    }
+    for (let k = 8; k >= 0; k--) {
+      const u = (shoulder * k) / 8;
+      loafProfile.push(new THREE.Vector2(u, topAt(u)));
+    }
+    const loafGeo = trackGeo(new THREE.LatheGeometry(loafProfile, quality?.tier === "low" ? 32 : 64));
+    const lp = loafGeo.attributes["position"]!;
+    const luv = loafGeo.attributes["uv"]!;
+    const crust = new Float32Array(lp.count * 3);
+    const paleCrust = new THREE.Color(0xe8c79d);
+    const toastedCrust = new THREE.Color(0xc9955d);
+    const crustColor = new THREE.Color();
+    for (let i = 0; i < lp.count; i++) {
+      const x = lp.getX(i);
+      const y = lp.getY(i);
+      const z = lp.getZ(i);
+      const angle = Math.atan2(z, x);
+      const handmade = 1 - 0.008 * (1 + Math.sin(3 * angle + 0.7)) - 0.004 * (1 + Math.cos(5 * angle));
+      lp.setXYZ(i, x * loafRX * handmade, y * loafH, z * loafRZ * handmade);
+      luv.setXY(i, 0.5 + x * 0.48, 0.5 + z * 0.48);
+      const toast = THREE.MathUtils.smoothstep(y, 0.35, 1.0);
+      crustColor.copy(paleCrust).lerp(toastedCrust, toast);
+      crustColor.toArray(crust, i * 3);
+    }
+    loafGeo.computeBoundingBox();
+    const loafBounds = loafGeo.boundingBox!;
+    const loafSize = loafBounds.getSize(new THREE.Vector3());
+    loafGeo.scale((loafRX * 2) / loafSize.x, 1, (loafRZ * 2) / loafSize.z);
+    loafGeo.setAttribute("color", new THREE.BufferAttribute(crust, 3));
+    loafGeo.computeVertexNormals();
+    breadMat.vertexColors = true;
 
+    const tearGeo = trackGeo(new THREE.IcosahedronGeometry(0.018, 1));
     const rand = seededRandom(240507);
+    const stackStep = loafH * (1 - domeDrop);
 
     for (let pileIdx = 0; pileIdx < pileXPositions.length; pileIdx++) {
       const px = pileXPositions[pileIdx]!;
@@ -779,29 +824,30 @@ export function createTableOfBread(
 
       for (let i = 0; i < 6; i++) {
         const loaf = new THREE.Mesh(loafGeo, breadMat);
-        const jitterX = (rand() - 0.5) * 0.016;
-        const jitterZ = (rand() - 0.5) * 0.016;
-        const sx = 0.96 + rand() * 0.07;
-        const sz = 0.96 + rand() * 0.07;
-        const sy = 0.94 + rand() * 0.10;
-        loaf.scale.set(sx, sy, sz);
-        loaf.rotation.y = rand() * Math.PI * 2;
+        loaf.name = "table-loaf-" + pileIdx + "-" + i;
+        // Keep the undersides and crowns aligned; only tiny shifts give a handmade stack.
+        const jitterX = (rand() - 0.5) * 0.004;
+        const jitterZ = (rand() - 0.5) * 0.004;
+        loaf.rotation.y = (rand() - 0.5) * 0.05;
         loaf.position.set(px + jitterX, curY, pileZ + jitterZ);
         loaf.castShadow = true;
         loaf.receiveShadow = true;
         g.add(loaf);
-        curY += loafH * sy * 0.90;
+        curY += stackStep;
       }
 
       // Small cluster of pure pale frankincense resin tears atop each pile (Lev 24:7)
+      const crownBase = curY - stackStep;
       for (let k = 0; k < 11; k++) {
         const a = (k / 11) * Math.PI * 2 + rand() * 0.4;
         const r = k === 0 ? 0 : 0.018 + rand() * 0.042;
         const tear = new THREE.Mesh(tearGeo, frankMat);
-        tear.scale.set(0.75 + rand() * 0.55, 0.55 + rand() * 0.45, 0.75 + rand() * 0.55);
+        const tearY = 0.55 + rand() * 0.45;
+        tear.scale.set(0.75 + rand() * 0.55, tearY, 0.75 + rand() * 0.55);
+        const u = Math.hypot((Math.cos(a) * r) / loafRX, (Math.sin(a) * r) / loafRZ);
         tear.position.set(
           px + Math.cos(a) * r,
-          curY + 0.008 + (k < 3 ? 0.010 : 0),
+          crownBase + loafH * topAt(u) + 0.018 * tearY * 0.65 + (k === 0 ? 0.008 : 0),
           pileZ + Math.sin(a) * r
         );
         tear.rotation.set(rand() * 3, rand() * 3, rand() * 3);

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { seededRandom } from "../../engine/noise.ts";
+import { fbm2D, seededRandom } from "../../engine/noise.ts";
 
 /**
  * Generates broad, irregular hand-hammered 24K gold normal + roughness maps.
@@ -162,62 +162,63 @@ export function createAcaciaWoodTextures(): {
   };
 }
 
-/** Hearth-baked fine-flour flatbread crust texture (horizontally seamless for LatheGeometry UVs) */
+/** Hearth-baked fine-flour crust, projected onto the loaf from above. */
 export function createBakedBreadTextures(): {
   readonly map: THREE.CanvasTexture;
   readonly bumpMap: THREE.CanvasTexture;
   readonly dispose: () => void;
 } {
-  const size = 256;
+  const size = 512;
   const diffCanvas = document.createElement("canvas");
   diffCanvas.width = size;
   diffCanvas.height = size;
   const ctx = diffCanvas.getContext("2d")!;
-
-  // Vertical baked-crust gradient along V (bottom=pale hearth floor, side=golden tan, top=rich toasted crown)
-  const vGrad = ctx.createLinearGradient(0, size, 0, 0);
-  vGrad.addColorStop(0.0, "#b88448");
-  vGrad.addColorStop(0.28, "#d4a666");
-  vGrad.addColorStop(0.62, "#c6904c");
-  vGrad.addColorStop(0.86, "#ae7434");
-  vGrad.addColorStop(1.0, "#c89756");
-  ctx.fillStyle = vGrad;
-  ctx.fillRect(0, 0, size, size);
-
   const bumpCanvas = document.createElement("canvas");
   bumpCanvas.width = size;
   bumpCanvas.height = size;
   const bCtx = bumpCanvas.getContext("2d")!;
-  bCtx.fillStyle = "#808080";
-  bCtx.fillRect(0, 0, size, size);
-
+  const diff = ctx.createImageData(size, size);
+  const bump = ctx.createImageData(size, size);
   const rand = seededRandom(55109);
-  // Tileable oven blisters and fine flour dusting (wrapped across X so seam is invisible)
-  for (let i = 0; i < 480; i++) {
-    const x = rand() * size;
-    const y = rand() * size;
-    const r = 1.5 + rand() * 5.0;
-    const isFlour = rand() < 0.36;
-    ctx.fillStyle = isFlour ? "rgba(246, 232, 202, 0.20)" : "rgba(104, 58, 22, 0.14)";
-    bCtx.fillStyle = isFlour ? "rgba(195, 195, 195, 0.24)" : "rgba(92, 92, 92, 0.24)";
-    for (const ox of [-size, 0, size]) {
-      ctx.beginPath();
-      ctx.arc(x + ox, y, r, 0, Math.PI * 2);
-      ctx.fill();
-      bCtx.beginPath();
-      bCtx.arc(x + ox, y, r * 0.9, 0, Math.PI * 2);
-      bCtx.fill();
+
+  const flour = new THREE.Color(0xf1dfbb);
+  const honey = new THREE.Color(0xd9a45f);
+  const brown = new THREE.Color(0xa96832);
+  const color = new THREE.Color();
+  const rgb = { r: 0, g: 0, b: 0 };
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const v = y / size;
+      const broad = fbm2D(u * 5, v * 5, 4, 2.04, 0.5, 25030);
+      const fine = fbm2D(u * 38, v * 38, 3, 2.04, 0.5, 24005);
+      const grain = rand() - 0.5;
+      const baked = THREE.MathUtils.clamp(0.52 + broad * 1.1 + fine * 0.32, 0, 1);
+      if (baked < 0.5) color.copy(flour).lerp(honey, baked * 2);
+      else color.copy(honey).lerp(brown, (baked - 0.5) * 1.7);
+      const dust = THREE.MathUtils.smoothstep(fbm2D(u * 11 + 7, v * 11, 3, 2.04, 0.5, 25049), 0.16, 0.38);
+      color.lerp(flour, dust * 0.45);
+      const blister = Math.max(0, fine - 0.18);
+      color.getRGB(rgb, THREE.SRGBColorSpace);
+      const i = (y * size + x) * 4;
+      const shade = 1 + grain * 0.10 + fine * 0.10;
+      diff.data[i] = THREE.MathUtils.clamp(rgb.r * shade * 255, 0, 255);
+      diff.data[i + 1] = THREE.MathUtils.clamp(rgb.g * shade * 255, 0, 255);
+      diff.data[i + 2] = THREE.MathUtils.clamp(rgb.b * shade * 255, 0, 255);
+      diff.data[i + 3] = 255;
+      const height = THREE.MathUtils.clamp(128 + fine * 150 + blister * 180 + grain * 35, 0, 255);
+      bump.data[i] = height;
+      bump.data[i + 1] = height;
+      bump.data[i + 2] = height;
+      bump.data[i + 3] = 255;
     }
   }
+  ctx.putImageData(diff, 0, 0);
+  bCtx.putImageData(bump, 0, 0);
 
   const map = new THREE.CanvasTexture(diffCanvas);
   map.colorSpace = THREE.SRGBColorSpace;
-  map.wrapS = THREE.RepeatWrapping;
-  map.wrapT = THREE.ClampToEdgeWrapping;
   const bumpMap = new THREE.CanvasTexture(bumpCanvas);
-  bumpMap.wrapS = THREE.RepeatWrapping;
-  bumpMap.wrapT = THREE.ClampToEdgeWrapping;
-
   return {
     map,
     bumpMap,

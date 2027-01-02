@@ -12,7 +12,7 @@ const CUSTOM_VISUAL_NOTES: Readonly<Record<string, string>> = {
   "E25-037":
     "Rim/frame (Heb. misgeret) a handbreadth wide (~3 in / 7.6 cm, ESV fn.) around the table [T 25:25]. Rendered as a continuous horizontal apron frame beneath the tabletop joining the four legs so the rings sit 'close to the frame' at the four legs (25:27) [R].",
   "E25-049":
-    "Bread of the Presence set regularly on the table [T 25:30]. Twelve loaves of fine flour arranged in two piles of six with pure frankincense on each pile come from Lev 24:5–7 [T]; 'one per tribe' is inferred from Lev 24:8 and Exod 28:21 [I]; round hearth-baked loaf shape is reconstructed [R].",
+    "Bread of the Presence set regularly on the table [T 25:30]. Twelve loaves of fine flour arranged in two piles of six with pure frankincense on each pile come from Lev 24:5–7 [T]; 'one per tribe' is inferred from Lev 24:8 and Exod 28:21 [I]; the plain oval hearth-baked shape and size are reconstructed [R]: each loaf is about 30 × 28 cm and 6.2 cm thick, estimated from the two-tenths of an ephah of fine flour (about 4 L) used for each loaf (Lev 24:5). Neither shape nor thickness is given in Scripture. The two piles stand side by side toward the north edge of the 2 × 1-cubit table, leaving room on the south edge and at the ends for the vessels.",
   "E25-050":
     "Lampstand of pure gold, hammered work [T 25:31]. No dimensions are given in Scripture; rendered at ~3 cubits (~1.37 m common / ~1.57 m royal) height [R], consistent with the one-talent (~34 kg) weight in 25:39 [T].",
   "E25-051":
