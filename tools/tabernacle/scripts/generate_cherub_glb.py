@@ -257,7 +257,7 @@ def create_mpfb_guardian():
 
     # Capture landmark Z heights from rig bones before deleting rig (transformed after scaling!)
     bone_landmarks = {}
-    for bname in ("pelvis", "spine_02", "spine_03", "neck_01", "head", "upperarm_l", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r", "foot_l"):
+    for bname in ("pelvis", "spine_02", "spine_03", "neck_01", "head", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r", "foot_l"):
         pb = rig.pose.bones.get(bname)
         if pb:
             bone_landmarks[bname] = (rig.matrix_world @ pb.head).copy()
@@ -372,6 +372,64 @@ def create_mpfb_guardian():
             belly = 0.55 + 0.45 * math.sin(t * math.pi)
             radial = rel - axis * rel.dot(axis)
             v.co += radial * (amt * min(1.0, w) * belly)
+
+    # 003f: anatomical arm definition, displaced along vertex normals and weighted by
+    # the normal's direction, so the shapes follow the arm surface (the arm bones sit
+    # medial to the flesh, so bone-axis radial offsets are not reliable here).
+    #   upper arm: biceps bulge on the front, triceps mass on the back (horseshoe),
+    #              slight outer fullness; deltoid left as in 003e
+    #   forearm:   fuller brachioradialis / flexor / extensor mass near the elbow,
+    #              tapering to a firm wrist
+    # Region-limited by the arm vertex groups; both sides use the same amounts.
+    posed_obj.data.update()
+    def smoothstep(e0, e1, x):
+        t = max(0.0, min(1.0, (x - e0) / (e1 - e0)))
+        return t * t * (3.0 - 2.0 * t)
+    def bump(x, mu, sig):
+        return math.exp(-0.5 * ((x - mu) / sig) ** 2)
+    ARM_BICEPS = 0.0130
+    ARM_TRICEPS = 0.0110
+    ARM_OUTER = 0.0030
+    FORE_ELBOW = 0.0125
+    FORE_WRIST = 0.0060
+    for side, out_sign in (("l", -1.0), ("r", 1.0)):
+        sh = bone_landmarks[f"upperarm_{side}"]
+        el = bone_landmarks[f"lowerarm_{side}"]
+        wr = bone_landmarks[f"hand_{side}"]
+        hand_names = [f"hand_{side}"] + [
+            f"{f}_0{i}_{side}" for f in ("index", "middle", "ring", "pinky", "thumb") for i in (1, 2, 3)
+        ]
+        for seg_kind, a, b in (("upper", sh, el), ("fore", el, wr)):
+            seg = b - a
+            axis = seg.normalized()
+            for v in posed_obj.data.vertices:
+                wu = group_weight(v, [f"upperarm_{side}"])
+                wl = group_weight(v, [f"lowerarm_{side}"])
+                wh = group_weight(v, hand_names)
+                t = (v.co - a).dot(axis) / seg.length
+                n = v.normal
+                nf = n.y
+                no = n.x * out_sign
+                if seg_kind == "upper":
+                    # upper-arm flesh, not the shoulder/deltoid cap and not the elbow/forearm
+                    if wu < 0.30 or wl > wu or t < -0.05:
+                        continue
+                    w = min(1.0, wu / 0.6)
+                    env = smoothstep(-0.05, 0.12, t) * (1.0 - smoothstep(0.62, 0.80, t))
+                    biceps = ARM_BICEPS * bump(t, 0.36, 0.20) * max(0.0, nf) ** 1.1
+                    triceps = ARM_TRICEPS * bump(t, 0.40, 0.24) * max(0.0, -nf) ** 1.1
+                    outer = ARM_OUTER * bump(t, 0.30, 0.22) * max(0.0, no)
+                    amt = env * (biceps + triceps + outer)
+                else:
+                    if wl < 0.30 or wu > wl or wh > 0.45:
+                        continue
+                    w = min(1.0, wl / 0.6)
+                    env = smoothstep(-0.05, 0.08, t) * (1.0 - smoothstep(0.80, 0.98, t))
+                    base = FORE_WRIST + (FORE_ELBOW - FORE_WRIST) * (1.0 - smoothstep(0.10, 0.90, t))
+                    amt = env * base
+                v.co += n * (amt * w)
+    posed_obj.data.update()
+
 
     # Gently thicken hand & finger vertices so cast/hammered gold hands read solid, not spindly
     bm_h = bmesh.new()
@@ -586,6 +644,7 @@ def build_garment_and_fillet(body_obj, lm):
 
     waist_z = lm["spine_02"].z - 0.015      # ~0.78 cubits
     neck_z = lm["neck_01"].z                # ~1.07 cubits
+    SLEEVE_RAISE = 0.125   # 003f: shorter sleeves (mid-upper-arm) so biceps/triceps read
     elbow_z = lm["lowerarm_l"].z            # ~0.83 cubits
 
     # --- 1. UPPER TUNIC & SHORT SLEEVES (covering BOTH shoulders cleanly!) ---
@@ -616,11 +675,11 @@ def build_garment_and_fillet(body_obj, lm):
             del_u.append(f)
             continue
         # Sleeves: cut cleanly at mid-bicep/just above elbow so forearms & hands emerge naturally!
-        if abs(c.x) > 0.132 and c.z < elbow_z + 0.035:
+        if abs(c.x) > 0.132 and c.z < elbow_z + SLEEVE_RAISE:
             del_u.append(f)
             continue
         # Remove only lateral forearms/hands protruding in front (NEVER the central belly!)
-        if abs(c.x) > 0.095 and c.y > lm["spine_02"].y + 0.095 and c.z < elbow_z + 0.045:
+        if abs(c.x) > 0.095 and c.y > lm["spine_02"].y + 0.095 and c.z < elbow_z + SLEEVE_RAISE + 0.010:
             del_u.append(f)
             continue
 
@@ -874,7 +933,7 @@ def build_garment_and_fillet(body_obj, lm):
         c = f.calc_center_median()
         if 0.055 < c.z < neck_z - 0.025:
             # Keep forearms & hands cleanly emerging from the short sleeves!
-            if abs(c.x) > 0.135 and c.z < elbow_z + 0.055:
+            if abs(c.x) > 0.135 and c.z < elbow_z + SLEEVE_RAISE + 0.020:
                 continue
             # 003e: arms hang straight down at the sides, so keep anything close to
             # the elbow-to-fingertip line even where it sits inside |x| = 0.135.
