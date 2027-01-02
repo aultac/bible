@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import { parseItemsAndVerses } from "../../scripts/generate-items.ts";
 import { parseItemScoresJsonl, validateItemScore } from "../engine/imaginationMeter.ts";
 import { ARK_ITEM_IDS } from "../projects/tabernacle/arkBuilder.ts";
+import { LAMPSTAND_ITEM_IDS } from "../projects/tabernacle/lampstandBuilder.ts";
+import { TABLE_ITEM_IDS } from "../projects/tabernacle/tableBuilder.ts";
 import { cubitsToMeters } from "../projects/tabernacle/cubitConfig.ts";
 import { GENERATED_TABERNACLE_ITEMS } from "../projects/tabernacle/generatedItems.ts";
 import { tabernacleProject } from "../projects/tabernacle/project.ts";
@@ -34,12 +36,16 @@ describe("Tabernacle 232-item catalog, meter validation & camera shots", () => {
     }
   });
 
-  it("marks all 18 Ark items (E25-016..E25-033) as modeled and all other items as pending", () => {
+  it("marks all 48 Exodus 25 modeled items (Ark, Table, Lampstand: E25-016..E25-063) as modeled and others pending", () => {
     expect(ARK_ITEM_IDS.size).toBe(18);
+    expect(TABLE_ITEM_IDS.size).toBe(16);
+    expect(LAMPSTAND_ITEM_IDS.size).toBe(14);
     const modeled = tabernacleProject.items.filter((i) => i.hasModel);
-    expect(modeled.length).toBe(18);
+    expect(modeled.length).toBe(48);
     expect(modeled[0]?.id).toBe("E25-016");
-    expect(modeled[modeled.length - 1]?.id).toBe("E25-033");
+    expect(modeled[modeled.length - 1]?.id).toBe("E25-063");
+    const pending = tabernacleProject.items.filter((i) => !i.hasModel);
+    expect(pending.length).toBe(232 - 48);
   });
 
   it("assigns valid, finite data-driven camera shots to all 232 items", () => {
