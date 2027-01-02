@@ -33,6 +33,25 @@ export function cubitsToMeters(cubits: number, standard: CubitStandard = "common
 }
 
 /**
+ * The Holy Place is 10 cubits wide [I]; the code does not yet define wall-frame thickness (unspecified
+ * in Exod 26:16), so ±5 cubits is taken as the inner face of the future frames.
+ * The table stands on the north side and the lampstand opposite on the south (Exod 26:35) [T].
+ * The exact distance from the walls is not stated; 3 cubits from the centerline leaves room for a
+ * priest to serve on both sides [R].
+ */
+export const HOLY_PLACE_LAYOUT = {
+  wallInnerZ: 5,
+  furnitureOffsetZ: 3
+} as const;
+
+export function holyPlaceFurnitureZ(
+  side: "table" | "lampstand",
+  standard: CubitStandard = "common-18in"
+): number {
+  return (side === "table" ? -1 : 1) * cubitsToMeters(HOLY_PLACE_LAYOUT.furnitureOffsetZ, standard);
+}
+
+/**
  * Canonical Tabernacle site coordinates on the Plain of er-Raha:
  * - Courtyard center: (0, y, 0), entrance facing East (+X), Sanctuary toward West (-X)
  * - Most Holy Place (10 x 10 cubits) center: West end of the tent (~ -13.7 m, 0)
@@ -44,8 +63,8 @@ export const TABERNACLE_ZONES = {
   bronzeBasin: [4.6, 0, 0] as const,
   contributionsPile: [18.5, 0, 6.5] as const,
   holyPlaceCenter: [-6.8, 0, 0] as const,
-  tableOfBread: [-6.8, 0, -2.0] as const,
-  goldenLampstand: [-6.8, 0, 2.0] as const,
+  tableOfBread: [-6.8, 0, holyPlaceFurnitureZ("table")] as const,
+  goldenLampstand: [-6.8, 0, holyPlaceFurnitureZ("lampstand")] as const,
   altarOfIncense: [-10.4, 0, 0] as const,
   mostHolyPlace: [-13.7, 0, 0] as const,
   priestsZone: [8.0, 0, -4.5] as const

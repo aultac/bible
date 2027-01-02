@@ -102,7 +102,7 @@ export function resolveItemCameraShot(
       };
 
     // --- Table for the Bread of the Presence (Exod 25:23–30) ---
-    // Table stands on the north side (z = -2.0), facing south (+Z) into the Holy Place
+    // Table stands on the north side (3 cubits north of the centerline), facing south (+Z) into the Holy Place
     case "E25-034": // Bare acacia wood table
     case "E25-035": // Pure gold overlay
       return {
@@ -177,7 +177,7 @@ export function resolveItemCameraShot(
       };
 
     // --- Golden Lampstand (Exod 25:31–40) ---
-    // Lampstand stands on the south side (z = +2.0), facing north (-Z) toward the Table
+    // Lampstand stands on the south side (3 cubits south of the centerline), facing north (-Z) toward the Table
     case "E25-050": // Lampstand of pure gold, hammered work
     case "E25-051": // Lampstand base
       return {

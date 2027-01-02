@@ -1,8 +1,9 @@
 import type { ItemDefinition, ProjectDefinition } from "../../engine/types.ts";
 import { ARK_ITEM_IDS } from "./arkBuilder.ts";
+import { TABERNACLE_ZONES } from "./cubitConfig.ts";
 import { resolveItemCameraShot } from "./cameraShots.ts";
 import { GENERATED_TABERNACLE_ITEMS } from "./generatedItems.ts";
-import { LAMPSTAND_ITEM_IDS } from "./lampstandBuilder.ts";
+import { LAMPSTAND_FLAMES_ITEM_ID, LAMPSTAND_ITEM_IDS } from "./lampstandBuilder.ts";
 import { TABLE_ITEM_IDS } from "./tableBuilder.ts";
 
 const CUSTOM_VISUAL_NOTES: Readonly<Record<string, string>> = {
@@ -16,6 +17,8 @@ const CUSTOM_VISUAL_NOTES: Readonly<Record<string, string>> = {
     "Lampstand of pure gold, hammered work [T 25:31]. No dimensions are given in Scripture; rendered at ~3 cubits (~1.37 m common / ~1.57 m royal) height [R], consistent with the one-talent (~34 kg) weight in 25:39 [T].",
   "E25-051":
     "Base (Heb. yarek) stated [T 25:31], shape unstated. Rendered as a flared conical-bell hammered pedestal with three subtle foot-lobes rather than the much-later Roman Arch of Titus stepped base [R].",
+  "E25-034":
+    "Table of acacia wood, 2 × 1 × 1½ cubits [T 25:23]. The wood is sized so that the finished gold-covered table measures exactly these dimensions on the outside. The table stands on the north side of the Holy Place opposite the lampstand [T 26:35]; its distance from the wall is not stated and leaves room for a priest to serve [R].",
   "E25-054":
     "Six branches, three out of each side [T 25:32]. Gracefully curved branches rising to a level lamp line are a traditional reconstruction [R] (curvature is not specified in the text).",
   "E25-063":
@@ -50,7 +53,7 @@ export function buildTabernacleItems(
         }
       ],
       textExcerpt: raw.verseText,
-      hasModel: ARK_ITEM_IDS.has(raw.id) || TABLE_ITEM_IDS.has(raw.id) || LAMPSTAND_ITEM_IDS.has(raw.id),
+      hasModel: ARK_ITEM_IDS.has(raw.id) || TABLE_ITEM_IDS.has(raw.id) || LAMPSTAND_ITEM_IDS.has(raw.id) || LAMPSTAND_FLAMES_ITEM_ID === raw.id,
       isInterior: shot.isInterior,
       cameraPose: shot.cameraPose,
       revealStyle: "sacred-fire",
@@ -124,8 +127,8 @@ export const tabernacleProject: ProjectDefinition = {
           label: "Table for Bread",
           description: "Close-up of the Table for the Bread of the Presence on the north side of the Holy Place",
           cameraPose: {
-            position: [-5.42, 1.44, -0.08],
-            target: [-6.62, 0.68, -2.0],
+            position: [-5.42, 1.44, TABERNACLE_ZONES.tableOfBread[2] + 1.92],
+            target: [-6.62, 0.78, TABERNACLE_ZONES.tableOfBread[2]],
             fov: 36
           }
         },
@@ -134,8 +137,8 @@ export const tabernacleProject: ProjectDefinition = {
           label: "Golden Lampstand",
           description: "Close-up of the Golden Lampstand on the south side of the Holy Place",
           cameraPose: {
-            position: [-5.64, 1.06, -0.68],
-            target: [-7.04, 0.78, 2.0],
+            position: [-5.64, 1.06, TABERNACLE_ZONES.goldenLampstand[2] - 2.68],
+            target: [-7.04, 0.78, TABERNACLE_ZONES.goldenLampstand[2]],
             fov: 38
           }
         },

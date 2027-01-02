@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { patchSacredFireMaterial, type SacredFireUniforms } from "../../engine/sacredFireReveal.ts";
 import type { QualityProfile } from "../../engine/types.ts";
-import { CUBIT_SPECS, TABERNACLE_ZONES, type CubitStandard } from "./cubitConfig.ts";
+import { CUBIT_SPECS, TABERNACLE_ZONES, holyPlaceFurnitureZ, type CubitStandard } from "./cubitConfig.ts";
 import {
   createContactShadowTexture,
   createFlameGlowTexture,
@@ -37,6 +37,10 @@ export const LAMPSTAND_ITEM_IDS = new Set<string>([
   "E25-056", "E25-057", "E25-058", "E25-059", "E25-060", "E25-061",
   "E25-062", "E25-063"
 ]);
+
+const LAMPSTAND_ORIENTATION_ITEM_ID = "E25-061";
+/** Change this single ID to E27-036 to light the lamps at 27:20–21 instead; Aaron is deciding. */
+export const LAMPSTAND_FLAMES_ITEM_ID: string = "E25-061";
 
 export const LAMPSTAND_COUNTS = {
   branches: 6,
@@ -188,7 +192,7 @@ function createPinchedOilLampGeometry(radialSegments: number): THREE.BufferGeome
 
 /**
  * Builds the Golden Lampstand (Menorah, Exodus 25:31–40) in cubit-local units:
- * - Placed on the south side of the Holy Place (TABERNACLE_ZONES.goldenLampstand = [-6.8, 0, 2.0]),
+ * - Placed on the south side of the Holy Place (TABERNACLE_ZONES.goldenLampstand, 3 cubits south of the centerline),
  *   opposite the Table of Bread, with its 6 branches spread East–West (along X) and all 7 lamps
  *   facing North (-Z) to illuminate the space in front of it (Exod 25:37; 26:35).
  * - Reconstructed height ≈ 3.0 cubits (~1.37 m common / ~1.57 m royal [R]), total weight 1 talent (~34 kg [T]).
@@ -462,8 +466,8 @@ export function createGoldenLampstand(
             new THREE.Vector2(0.185, 0.265),
             new THREE.Vector2(0.125, 0.375),
             new THREE.Vector2(0.095, 0.455),
-            new THREE.Vector2(0.112, 0.495),
-            new THREE.Vector2(0.082, 0.545),
+            new THREE.Vector2(0.080, 0.500),
+            new THREE.Vector2(0.070, 0.545),
             new THREE.Vector2(0.068, 0.565)
           ],
           radialSegs
@@ -513,8 +517,9 @@ export function createGoldenLampstand(
           new THREE.Vector2(0.058, 1.45),
           new THREE.Vector2(0.053, 2.05),
           new THREE.Vector2(0.048, 2.65),
-          new THREE.Vector2(0.058, 2.82),
-          new THREE.Vector2(0.046, lampY)
+          new THREE.Vector2(0.046, 2.82),
+          new THREE.Vector2(0.046, lampY),
+          new THREE.Vector2(0.0, lampY)
         ],
         radialSegs
       )
@@ -529,42 +534,12 @@ export function createGoldenLampstand(
   }
 
   // ---------------------------------------------------------------------------
-  // E25-053: Cups, calyxes and flowers of one piece (introductory stem collars)
+  // E25-053: Cups, calyxes and flowers of one piece (introductory highlight cue only)
   // ---------------------------------------------------------------------------
   {
     const g = new THREE.Group();
     g.name = "E25-053-floral-work-intro";
-    const { mat, sf } = makeHammeredGoldMat(0.5, 2.9, 0.28, 0.20);
-
-    const collarGeo = trackGeo(
-      applyBotanicalFluting(
-        new THREE.LatheGeometry(
-          [
-            new THREE.Vector2(0.068, 0.0),
-            new THREE.Vector2(0.095, 0.025),
-            new THREE.Vector2(0.092, 0.055),
-            new THREE.Vector2(0.064, 0.078)
-          ],
-          radialSegs
-        ),
-        8,
-        0.06
-      )
-    );
-
-    const lowerCollar = new THREE.Mesh(collarGeo, mat);
-    lowerCollar.position.set(0, 0.53, 0);
-    lowerCollar.castShadow = true;
-    g.add(lowerCollar);
-
-    const topCollar = new THREE.Mesh(collarGeo, mat);
-    topCollar.position.set(0, 2.77, 0);
-    topCollar.scale.setScalar(0.84);
-    topCollar.castShadow = true;
-    g.add(topCollar);
-
-    cubitPivot.add(g);
-    registerPart("E25-053", g, [sf]);
+    registerPart("E25-053", g, [], false);
   }
 
   // ---------------------------------------------------------------------------
@@ -721,17 +696,11 @@ export function createGoldenLampstand(
     );
     const wickGeo = trackGeo(new THREE.CylinderGeometry(0.006, 0.008, 0.045, 6));
 
-    // Small supporting gold cup under each lamp
-    const seatGeo = trackGeo(new THREE.CylinderGeometry(0.048, 0.032, 0.036, 14));
-
     for (const x of lampXPositions) {
       const lampHolder = new THREE.Group();
       lampHolder.position.set(x, lampY, 0);
 
-      const seat = new THREE.Mesh(seatGeo, mat);
-      seat.position.y = -0.012;
-      lampHolder.add(seat);
-
+      // The lamp rests directly on the top of its branch or the central stem
       const bowl = new THREE.Mesh(lampGeo, mat);
       bowl.castShadow = true;
       bowl.receiveShadow = true;
@@ -754,7 +723,7 @@ export function createGoldenLampstand(
   }
 
   // ---------------------------------------------------------------------------
-  // E25-061: Lamps set up to give light on the space in front (-Z) — 7 animated flames + point lights
+  // LAMPSTAND_FLAMES_ITEM_ID: Lamps set up to give light on the space in front (-Z) — 7 animated flames + point lights
   // ---------------------------------------------------------------------------
   interface FlameEntry {
     readonly group: THREE.Group;
@@ -766,7 +735,7 @@ export function createGoldenLampstand(
 
   {
     const g = new THREE.Group();
-    g.name = "E25-061-lit-lamps-forward-light";
+    g.name = LAMPSTAND_FLAMES_ITEM_ID + "-lit-lamps-forward-light";
 
     const outerFlameGeo = trackGeo(
       new THREE.LatheGeometry(
@@ -848,7 +817,13 @@ export function createGoldenLampstand(
     }
 
     cubitPivot.add(g);
-    registerPart("E25-061", g, [], false);
+    registerPart(LAMPSTAND_FLAMES_ITEM_ID, g, [], false);
+    if (LAMPSTAND_FLAMES_ITEM_ID !== LAMPSTAND_ORIENTATION_ITEM_ID) {
+      const cue = new THREE.Group();
+      cue.name = LAMPSTAND_ORIENTATION_ITEM_ID + "-forward-lamps-cue";
+      cubitPivot.add(cue);
+      registerPart(LAMPSTAND_ORIENTATION_ITEM_ID, cue, [], false);
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -953,6 +928,8 @@ export function createGoldenLampstand(
 
     setCubitStandard(standard: CubitStandard): void {
       cubitPivot.scale.setScalar(CUBIT_SPECS[standard].meters);
+      const z = holyPlaceFurnitureZ("lampstand", standard);
+      root.position.set(root.position.x, sampleGroundY(root.position.x, z), z);
     },
 
     syncState({ revealedIds, activeItemId, hoveredItemId, highlightAll, newlyRevealedId }): void {
@@ -1003,16 +980,19 @@ export function createGoldenLampstand(
       }
 
       // Cue highlights for E25-059 (one piece) and E25-063 (talent of pure gold)
-      if (activeId === "E25-059") {
+      if (activeId === "E25-053" || activeId === "E25-059") {
         const pulse = 0.65 + 0.25 * Math.sin(elapsedSec * 4.0);
         for (const sf of bodyUniforms) sf.uHighlight.value = pulse;
+      } else if (activeId === LAMPSTAND_ORIENTATION_ITEM_ID && LAMPSTAND_FLAMES_ITEM_ID !== activeId) {
+        const pulse = 0.65 + 0.25 * Math.sin(elapsedSec * 4.0);
+        for (const sf of parts.get("E25-060")?.uniforms ?? []) sf.uHighlight.value = pulse;
       } else if (activeId === "E25-063") {
         const pulse = 0.65 + 0.25 * Math.sin(elapsedSec * 3.8);
         for (const sf of allGoldUniforms) sf.uHighlight.value = pulse;
       }
 
       // Animated subtle oil-lamp flame flicker + warm real-time lighting
-      const litPart = parts.get("E25-061");
+      const litPart = parts.get(LAMPSTAND_FLAMES_ITEM_ID);
       const litLevel = litPart ? litPart.revealProgress : 0;
 
       for (const f of flames) {

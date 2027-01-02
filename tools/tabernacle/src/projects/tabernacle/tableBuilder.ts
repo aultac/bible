@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { seededRandom } from "../../engine/noise.ts";
 import { patchSacredFireMaterial, type SacredFireUniforms } from "../../engine/sacredFireReveal.ts";
 import type { QualityProfile } from "../../engine/types.ts";
-import { CUBIT_SPECS, TABERNACLE_ZONES, type CubitStandard } from "./cubitConfig.ts";
+import { CUBIT_SPECS, TABERNACLE_ZONES, holyPlaceFurnitureZ, type CubitStandard } from "./cubitConfig.ts";
 import {
   createAcaciaWoodTextures,
   createBakedBreadTextures,
@@ -846,6 +846,8 @@ export function createTableOfBread(
 
     setCubitStandard(standard: CubitStandard): void {
       cubitPivot.scale.setScalar(CUBIT_SPECS[standard].meters);
+      const z = holyPlaceFurnitureZ("table", standard);
+      root.position.set(root.position.x, sampleGroundY(root.position.x, z), z);
     },
 
     syncState({ revealedIds, activeItemId, hoveredItemId, highlightAll, newlyRevealedId }): void {
